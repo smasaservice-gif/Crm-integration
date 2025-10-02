@@ -1,0 +1,248 @@
+// Simplified Prisma schema for SQLite demo
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// User Management
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  password    String
+  firstName   String
+  lastName    String
+  role        String   @default("VIEWER") // ADMIN, MANAGER, ANALYST, VIEWER
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  lastLoginAt DateTime?
+
+  // Relations
+  createdIntegrations Integration[]
+  createdCampaigns    Campaign[]
+  createdPosts        SocialMediaPost[]
+  analyticsReports    AnalyticsReport[]
+
+  @@map("users")
+}
+
+// Integration Management
+model Integration {
+  id           String   @id @default(cuid())
+  name         String
+  description  String?
+  type         String   // SALESFORCE, ZENDESK, SERVICENOW, CUSTOM
+  config       String   // JSON as string
+  dataMapping  String?  // JSON as string
+  syncSettings String?  // JSON as string
+  status       String   @default("INACTIVE") // ACTIVE, INACTIVE, ERROR
+  lastSyncAt   DateTime?
+  lastTested   DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  createdBy    String
+
+  // Relations
+  creator User @relation(fields: [createdBy], references: [id])
+
+  @@map("integrations")
+}
+
+// Campaign Management
+model Campaign {
+  id             String   @id @default(cuid())
+  name           String
+  description    String?
+  type           String   // PREVENTIVE, EDUCATIONAL, SERVICE_UPDATE, MAINTENANCE_NOTICE
+  targetAudience String?  // JSON as string
+  channels       String   // Comma-separated channels
+  content        String   // JSON as string
+  timing         String?  // JSON as string
+  budget         String?  // JSON as string
+  objectives     String   // Comma-separated objectives
+  successMetrics String   // Comma-separated metrics
+  status         String   @default("DRAFT") // DRAFT, ACTIVE, PAUSED, COMPLETED, CANCELLED
+  startDate      DateTime?
+  endDate        DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  createdBy      String
+
+  // Relations
+  creator User @relation(fields: [createdBy], references: [id])
+
+  @@map("campaigns")
+}
+
+// Social Media Posts
+model SocialMediaPost {
+  id         String   @id @default(cuid())
+  platform   String   // FACEBOOK, TWITTER, INSTAGRAM, LINKEDIN
+  content    String   // JSON as string
+  scheduling String?  // JSON as string
+  targeting  String?  // JSON as string
+  status     String   @default("DRAFT") // DRAFT, SCHEDULED, PUBLISHED, FAILED
+  publishedAt DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  createdBy  String
+  campaignId String?
+
+  // Relations
+  creator  User      @relation(fields: [createdBy], references: [id])
+  campaign Campaign? @relation(fields: [campaignId], references: [id])
+
+  @@map("social_media_posts")
+}
+
+// Customer Data
+model CustomerData {
+  id                String   @id @default(cuid())
+  customerId        String
+  firstName         String
+  lastName          String
+  email             String?
+  phone             String?
+  address           String?  // JSON as string
+  ward              String?
+  suburb            String?
+  serviceHistory    String?  // JSON as string
+  complaintHistory  String?  // JSON as string
+  satisfactionScores String? // JSON as string
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@map("customer_data")
+}
+
+// Service Requests
+model ServiceRequest {
+  id             String   @id @default(cuid())
+  requestId      String
+  customerId     String
+  serviceType    String
+  category       String
+  priority       String   // LOW, MEDIUM, HIGH, URGENT
+  status         String   // OPEN, IN_PROGRESS, RESOLVED, CLOSED
+  description    String
+  location       String?  // JSON as string
+  ward           String?
+  suburb         String?
+  createdAt      DateTime @default(now())
+  resolvedAt     DateTime?
+  resolutionTime Float?   // hours
+  assignedTo     String?
+
+  @@map("service_requests")
+}
+
+// Complaints
+model Complaint {
+  id                String   @id @default(cuid())
+  complaintId       String
+  customerId        String
+  category          String
+  subcategory       String
+  priority          String   // LOW, MEDIUM, HIGH, URGENT
+  status            String   // SUBMITTED, INVESTIGATING, RESOLVED, CLOSED
+  description       String
+  location          String?  // JSON as string
+  ward              String?
+  suburb            String?
+  submittedAt       DateTime @default(now())
+  resolvedAt        DateTime?
+  resolutionTime    Float?   // hours
+  satisfactionRating Float?
+
+  @@map("complaints")
+}
+
+// Analytics Reports
+model AnalyticsReport {
+  id          String   @id @default(cuid())
+  name        String
+  type        String
+  parameters  String   // JSON as string
+  results     String   // JSON as string
+  generatedAt DateTime @default(now())
+  generatedBy String
+
+  // Relations
+  generator User @relation(fields: [generatedBy], references: [id])
+
+  @@map("analytics_reports")
+}
+
+// File Uploads
+model FileUpload {
+  id         String   @id @default(cuid())
+  fileName   String
+  fileSize   Int
+  fileType   String
+  uploadTime DateTime @default(now())
+  status     String   @default("UPLOADED") // UPLOADED, PROCESSING, COMPLETED, FAILED
+  metadata   String?  // JSON as string
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  uploadedBy String
+
+  // Relations
+  uploader User @relation(fields: [uploadedBy], references: [id])
+
+  @@map("file_uploads")
+}
+
+// Add missing relations to User model
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  password    String
+  firstName   String
+  lastName    String
+  role        String   @default("VIEWER")
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  lastLoginAt DateTime?
+
+  // Relations
+  createdIntegrations Integration[]
+  createdCampaigns    Campaign[]
+  createdPosts        SocialMediaPost[]
+  analyticsReports    AnalyticsReport[]
+  fileUploads         FileUpload[]
+
+  @@map("users")
+}
+
+// Add missing relations to Campaign model
+model Campaign {
+  id             String   @id @default(cuid())
+  name           String
+  description    String?
+  type           String
+  targetAudience String?
+  channels       String
+  content        String
+  timing         String?
+  budget         String?
+  objectives     String
+  successMetrics String
+  status         String   @default("DRAFT")
+  startDate      DateTime?
+  endDate        DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  createdBy      String
+
+  // Relations
+  creator User             @relation(fields: [createdBy], references: [id])
+  posts   SocialMediaPost[]
+
+  @@map("campaigns")
+}
+

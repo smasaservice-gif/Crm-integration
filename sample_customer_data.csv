@@ -1,0 +1,11 @@
+customerId,firstName,lastName,email,phone,ward,suburb,address
+CUST001,John,Doe,john.doe@email.com,+1234567890,Ward A,Downtown,"123 Main St, Downtown"
+CUST002,Jane,Smith,jane.smith@email.com,+1234567891,Ward B,Uptown,"456 Oak Ave, Uptown"
+CUST003,Bob,Johnson,bob.johnson@email.com,+1234567892,Ward A,Downtown,"789 Pine St, Downtown"
+CUST004,Alice,Williams,alice.williams@email.com,+1234567893,Ward C,Suburbia,"321 Elm St, Suburbia"
+CUST005,Charlie,Brown,charlie.brown@email.com,+1234567894,Ward B,Uptown,"654 Maple Dr, Uptown"
+CUST006,Diana,Davis,diana.davis@email.com,+1234567895,Ward A,Downtown,"987 Cedar Ln, Downtown"
+CUST007,Frank,Miller,frank.miller@email.com,+1234567896,Ward C,Suburbia,"147 Birch St, Suburbia"
+CUST008,Grace,Wilson,grace.wilson@email.com,+1234567897,Ward B,Uptown,"258 Spruce Ave, Uptown"
+CUST009,Henry,Moore,henry.moore@email.com,+1234567898,Ward A,Downtown,"369 Willow Way, Downtown"
+CUST010,Iris,Taylor,iris.taylor@email.com,+1234567899,Ward C,Suburbia,"741 Poplar Pl, Suburbia"
