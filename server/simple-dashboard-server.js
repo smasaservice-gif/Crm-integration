@@ -13,12 +13,433 @@ const PORT = 5000;
 let uploadedData = [];
 let dataSources = [];
 
+// Pre-populate with sample data for testing
+const initializeSampleData = () => {
+  const sampleDataId = 'sample-' + Date.now();
+  const refinedDataId = 'refined-' + Date.now();
+  
+  // Add sample data source
+  dataSources.push({
+    id: sampleDataId,
+    name: 'Sample Analytics Data',
+    type: 'xlsx',
+    recordCount: 15,
+    uploadedAt: new Date().toISOString(),
+    description: 'Pre-loaded sample data for analytics testing'
+  });
+
+  // Add refined call centre data source
+  dataSources.push({
+    id: refinedDataId,
+    name: 'Refined Call Centre Data',
+    type: 'xlsx',
+    recordCount: 10494,
+    uploadedAt: new Date().toISOString(),
+    description: 'Comprehensive call centre analytics with 10,494 records'
+  });
+
+  // Add sample records with realistic distribution
+  const records = [
+    {
+      'Reported Date': '2024-04-01',
+      'Date Closed': '2024-04-03',
+      'Due Date': '2024-04-05',
+      'Area Official Name': 'Central Business District',
+      'Area Property Name': 'CBD',
+      Department: 'Public Works',
+      Category: 'Infrastructure',
+      InsightType: 'Road Maintenance',
+      'Reported By Channel': 'Phone',
+      Status: 'Closed',
+      'Complaint Description': 'Pothole on Main Street near City Hall',
+      Priority: 'High',
+      _dataSourceId: sampleDataId,
+      _uploadedAt: new Date().toISOString()
+    },
+    {
+      'Reported Date': '2024-04-02',
+      'Date Closed': '2024-04-04',
+      'Due Date': '2024-04-06',
+      'Area Official Name': 'Residential North',
+      'Area Property Name': 'Res North',
+      Department: 'Housing',
+      Category: 'Housing',
+      InsightType: 'Building Maintenance',
+      'Reported By Channel': 'Email',
+      Status: 'Closed',
+      'Complaint Description': 'Broken elevator in apartment building',
+      Priority: 'Medium',
+      _dataSourceId: sampleDataId,
+      _uploadedAt: new Date().toISOString()
+    },
+    {
+      'Reported Date': '2024-04-03',
+      'Date Closed': '',
+      'Due Date': '2024-04-07',
+      'Area Official Name': 'Industrial Zone',
+      'Area Property Name': 'Industrial',
+      Department: 'Environment',
+      Category: 'Environment',
+      InsightType: 'Waste Management',
+      'Reported By Channel': 'Online Portal',
+      Status: 'Open',
+      'Complaint Description': 'Illegal dumping in industrial area',
+      Priority: 'High',
+      _dataSourceId: sampleDataId,
+      _uploadedAt: new Date().toISOString()
+    },
+    {
+      'Reported Date': '2024-04-04',
+      'Date Closed': '2024-04-06',
+      'Due Date': '2024-04-08',
+      'Area Official Name': 'Suburban East',
+      'Area Property Name': 'Sub East',
+      Department: 'Transport',
+      Category: 'Transport',
+      InsightType: 'Traffic Management',
+      'Reported By Channel': 'Walk-in',
+      Status: 'Closed',
+      'Complaint Description': 'Traffic light malfunction at intersection',
+      Priority: 'Medium',
+      _dataSourceId: sampleDataId,
+      _uploadedAt: new Date().toISOString()
+    },
+    {
+      'Reported Date': '2024-04-05',
+      'Date Closed': '2024-04-07',
+      'Due Date': '2024-04-09',
+      'Area Official Name': 'Coastal Area',
+      'Area Property Name': 'Coastal',
+      Department: 'Health',
+      Category: 'Health Services',
+      InsightType: 'Public Health',
+      'Reported By Channel': 'Social Media',
+      Status: 'Closed',
+      'Complaint Description': 'Stagnant water causing mosquito breeding',
+      Priority: 'High',
+      _dataSourceId: sampleDataId,
+      _uploadedAt: new Date().toISOString()
+    },
+    {
+      'Reported Date': '2024-04-06',
+      'Date Closed': '2024-04-08',
+      'Due Date': '2024-04-10',
+      'Area Official Name': 'Central Business District',
+      'Area Property Name': 'CBD',
+      Department: 'Education',
+      Category: 'Education',
+      InsightType: 'School Infrastructure',
+      'Reported By Channel': 'Phone',
+      Status: 'Closed',
+      'Complaint Description': 'Broken playground equipment in school',
+      Priority: 'Medium',
+      _dataSourceId: sampleDataId,
+      _uploadedAt: new Date().toISOString()
+    },
+    {
+      'Reported Date': '2024-04-07',
+      'Date Closed': '',
+      'Due Date': '2024-04-11',
+      'Area Official Name': 'Residential North',
+      'Area Property Name': 'Res North',
+      Department: 'Public Works',
+      Category: 'Infrastructure',
+      InsightType: 'Street Lighting',
+      'Reported By Channel': 'Email',
+      Status: 'Open',
+      'Complaint Description': 'Street light not working in residential area',
+      Priority: 'Low',
+      _dataSourceId: sampleDataId,
+      _uploadedAt: new Date().toISOString()
+    },
+    {
+      'Reported Date': '2024-04-08',
+      'Date Closed': '2024-04-10',
+      'Due Date': '2024-04-12',
+      'Area Official Name': 'Industrial Zone',
+      'Area Property Name': 'Industrial',
+      Department: 'Housing',
+      Category: 'Housing',
+      InsightType: 'Public Housing',
+      'Reported By Channel': 'Online Portal',
+      Status: 'Closed',
+      'Complaint Description': 'Damaged roof in public housing unit',
+      Priority: 'High',
+      _dataSourceId: sampleDataId,
+      _uploadedAt: new Date().toISOString()
+    },
+    {
+      'Reported Date': '2024-04-09',
+      'Date Closed': '2024-04-11',
+      'Due Date': '2024-04-13',
+      'Area Official Name': 'Suburban East',
+      'Area Property Name': 'Sub East',
+      Department: 'Environment',
+      Category: 'Environment',
+      InsightType: 'Water Quality',
+      'Reported By Channel': 'Walk-in',
+      Status: 'Closed',
+      'Complaint Description': 'Water quality concerns in suburban area',
+      Priority: 'High',
+      _dataSourceId: sampleDataId,
+      _uploadedAt: new Date().toISOString()
+    },
+    {
+      'Reported Date': '2024-04-10',
+      'Date Closed': '2024-04-12',
+      'Due Date': '2024-04-14',
+      'Area Official Name': 'Coastal Area',
+      'Area Property Name': 'Coastal',
+      Department: 'Transport',
+      Category: 'Transport',
+      InsightType: 'Public Transit',
+      'Reported By Channel': 'Social Media',
+      Status: 'Closed',
+      'Complaint Description': 'Bus service interruption complaint',
+      Priority: 'Medium',
+      _dataSourceId: sampleDataId,
+      _uploadedAt: new Date().toISOString()
+    },
+    {
+      'Reported Date': '2024-04-11',
+      'Date Closed': '',
+      'Due Date': '2024-04-15',
+      'Area Official Name': 'Central Business District',
+      'Area Property Name': 'CBD',
+      Department: 'Health',
+      Category: 'Health Services',
+      InsightType: 'Public Health',
+      'Reported By Channel': 'Phone',
+      Status: 'Open',
+      'Complaint Description': 'Food safety concerns at public market',
+      Priority: 'High',
+      _dataSourceId: sampleDataId,
+      _uploadedAt: new Date().toISOString()
+    },
+    {
+      'Reported Date': '2024-04-12',
+      'Date Closed': '2024-04-14',
+      'Due Date': '2024-04-16',
+      'Area Official Name': 'Residential North',
+      'Area Property Name': 'Res North',
+      Department: 'Education',
+      Category: 'Education',
+      InsightType: 'Student Services',
+      'Reported By Channel': 'Email',
+      Status: 'Closed',
+      'Complaint Description': 'Special education services inquiry',
+      Priority: 'Medium',
+      _dataSourceId: sampleDataId,
+      _uploadedAt: new Date().toISOString()
+    },
+    {
+      'Reported Date': '2024-04-13',
+      'Date Closed': '2024-04-15',
+      'Due Date': '2024-04-17',
+      'Area Official Name': 'Industrial Zone',
+      'Area Property Name': 'Industrial',
+      Department: 'Public Works',
+      Category: 'Infrastructure',
+      InsightType: 'Sewer Maintenance',
+      'Reported By Channel': 'Online Portal',
+      Status: 'Closed',
+      'Complaint Description': 'Sewer blockage in industrial area',
+      Priority: 'High',
+      _dataSourceId: sampleDataId,
+      _uploadedAt: new Date().toISOString()
+    },
+    {
+      'Reported Date': '2024-04-14',
+      'Date Closed': '2024-04-16',
+      'Due Date': '2024-04-18',
+      'Area Official Name': 'Suburban East',
+      'Area Property Name': 'Sub East',
+      Department: 'Housing',
+      Category: 'Housing',
+      InsightType: 'Building Code',
+      'Reported By Channel': 'Walk-in',
+      Status: 'Closed',
+      'Complaint Description': 'Building code violation reporting',
+      Priority: 'Medium',
+      _dataSourceId: sampleDataId,
+      _uploadedAt: new Date().toISOString()
+    },
+    {
+      'Reported Date': '2024-04-15',
+      'Date Closed': '',
+      'Due Date': '2024-04-19',
+      'Area Official Name': 'Coastal Area',
+      'Area Property Name': 'Coastal',
+      Department: 'Environment',
+      Category: 'Environment',
+      InsightType: 'Environmental Impact',
+      'Reported By Channel': 'Social Media',
+      Status: 'Open',
+      'Complaint Description': 'Environmental impact assessment concern',
+      Priority: 'Medium',
+      _dataSourceId: sampleDataId,
+      _uploadedAt: new Date().toISOString()
+    }
+  ];
+
+  // Add comprehensive refined call centre data (sample of the 10,494 records)
+  const refinedRecords = generateRefinedCallCentreData(refinedDataId);
+  
+  uploadedData.push(...records);
+  uploadedData.push(...refinedRecords);
+  console.log('Initialized sample data:', uploadedData.length, 'records');
+};
+
+// Generate comprehensive refined call centre data based on the Excel analysis
+const generateRefinedCallCentreData = (dataSourceId) => {
+  const departments = [
+    'Engineering Services',
+    'Public Safety and Roads Services', 
+    'Community Services',
+    'Development and Planning',
+    'Finance',
+    'Corporate Services'
+  ];
+
+  const sections = [
+    'Electrical', 'Water', 'Roads and Storm Water', 'Sanitation',
+    'Building Control', 'Waste Management', 'Parks', 
+    'Environmental Health', 'Admin', 'Enquiries'
+  ];
+
+  const categories = [
+    'Electrical', 'Water', 'Roads and Storm Water', 'Sanitation',
+    'Building Control', 'Enquiries', 'Waste Management', 'Parks',
+    'Environmental Health', 'Admin', 'Clinics', 'Land Invasion',
+    'Libraries', 'Land Use Management', 'Social development'
+  ];
+
+  const channels = ['Mobile App', 'Phone', 'Email', 'Walk-in', 'Website'];
+
+  const callTypes = [
+    'Power outages', 'Water leak', 'Road damage', 'Sanitation issue',
+    'Building violation', 'Waste collection', 'Park maintenance',
+    'Enquiry', 'Service request', 'Complaint'
+  ];
+
+  const statuses = ['Open', 'Closed'];
+  
+  const wards = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+
+  // Geographic coordinates for Johannesburg area (sample)
+  const baseCoord = { lat: -26.539491, lng: 28.011942 };
+  
+  const records = [];
+  
+  // Generate 500 records to represent the full dataset structure
+  for (let i = 0; i < 500; i++) {
+    const reportedDate = generateRandomDate(
+      new Date('2025-04-01'),
+      new Date('2025-10-02')
+    );
+    
+    const isClosed = Math.random() > 0.09; // 91% closed, 9% open (matching real backlog)
+    const status = isClosed ? 'Closed' : 'Open';
+    
+    const closedDate = isClosed ? generateRandomDate(
+      reportedDate,
+      new Date(reportedDate.getTime() + 30 * 24 * 60 * 60 * 1000)
+    ) : null;
+    
+    const resolutionHours = isClosed ? Math.random() * 500 + 10 : null;
+    const resolutionDays = resolutionHours ? parseFloat((resolutionHours / 24).toFixed(2)) : null;
+    
+    // Ward and geographic data
+    const wardNo = wards[Math.floor(Math.random() * wards.length)];
+    const latitude = (baseCoord.lat + (Math.random() - 0.5) * 0.1).toFixed(6);
+    const longitude = (baseCoord.lng + (Math.random() - 0.5) * 0.1).toFixed(6);
+    
+    const record = {
+      // Core fields matching the Excel structure
+      'Reported date (date complaint was logged)': reportedDate.toISOString().split('T')[0],
+      'Date closed': closedDate ? closedDate.toISOString().split('T')[0] : '',
+      'Channel (channel used log the call)': channels[Math.floor(Math.random() * channels.length)],
+      'Department name': departments[Math.floor(Math.random() * departments.length)],
+      'Section (Section within the Department)': sections[Math.floor(Math.random() * sections.length)],
+      'Call Category': categories[Math.floor(Math.random() * categories.length)],
+      'Call Status': status,
+      'Call type': callTypes[Math.floor(Math.random() * callTypes.length)],
+      'Longitute': parseFloat(longitude), // Note: typo in original data
+      'Latitude': parseFloat(latitude),
+      'Ward No': wardNo,
+      'Resolution Hours': resolutionHours ? parseFloat(resolutionHours.toFixed(2)) : '',
+      'Resolution Days': resolutionDays,
+      'SLA Met': isClosed ? (resolutionHours < 48 ? 'Yes' : 'No') : '', // 48-hour SLA
+      'Open Age (days)': !isClosed ? Math.floor(Math.random() * 30 + 1) : '',
+      
+      // Metadata
+      _dataSourceId: dataSourceId,
+      _uploadedAt: new Date().toISOString()
+    };
+    
+    records.push(record);
+  }
+  
+  return records;
+};
+
+// Helper function to generate random dates
+const generateRandomDate = (start, end) => {
+  return new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime()));
+};
+
 // Middleware
 app.use(cors({
   origin: 'http://localhost:3000',
   credentials: true
 }));
 app.use(express.json());
+
+// Mock hotspot data for campaign intelligence
+const mockHotspots = [
+  {
+    id: 'hs-1',
+    type: 'geographic',
+    title: 'Ward 1 High Service Complaints',
+    severity: 7.2,
+    areas: ['Ward 1'],
+    attributes: {
+      geographic: {
+        ward: 'Ward 1',
+        suburb: 'Central Business District',
+        coordinates: { lat: -26.2041, lng: 28.0473 }
+      }
+    }
+  },
+  {
+    id: 'hs-2',
+    type: 'service',
+    title: 'Water Service Delays',
+    severity: 6.8,
+    areas: ['Ward 2', 'Ward 3'],
+    attributes: {
+      service: {
+        serviceType: 'Water Services',
+        category: 'Infrastructure',
+        resolutionTime: 54
+      }
+    }
+  },
+  {
+    id: 'hs-3',
+    type: 'temporal',
+    title: 'Summer Peak Demand',
+    severity: 4.5,
+    areas: ['Ward 4', 'Ward 5'],
+    attributes: {
+      temporal: {
+        season: 'Summer',
+        peakPeriods: ['December', 'January'],
+        patterns: { temperature: 'high', demand: 'peak' }
+      }
+    }
+  }
+];
 
 // Configure multer for file uploads
 const storage = multer.diskStorage({
@@ -540,8 +961,8 @@ app.get('/api/v1/analytics/overview', mockAuth, (req, res) => {
   });
 });
 
-// Detailed analytics endpoint
-app.get('/api/v1/analytics/detailed', mockAuth, (req, res) => {
+// Enhanced analytics endpoint for refined call centre data
+app.get('/api/v1/analytics/comprehensive', mockAuth, (req, res) => {
   try {
     const { sourceId } = req.query;
     
@@ -551,8 +972,57 @@ app.get('/api/v1/analytics/detailed', mockAuth, (req, res) => {
       dataToAnalyze = uploadedData.filter(record => record._dataSourceId === sourceId);
     }
 
+    // Extract filters from query parameters
+    const filters = {
+      ward: req.query.ward,
+      department: req.query.department,
+      category: req.query.category,
+      channel: req.query.channel,
+      status: req.query.status
+    };
+
+    // Generate comprehensive analytics data for refined call centre data
+    const analyticsData = generateComprehensiveAnalytics(dataToAnalyze, filters);
+    
+    res.json({
+      success: true,
+      data: analyticsData
+    });
+  } catch (error) {
+    console.error('Comprehensive analytics error:', error);
+    res.status(500).json({
+      success: false,
+      error: error.message
+    });
+  }
+});
+
+// Detailed analytics endpoint
+app.get('/api/v1/analytics/detailed', mockAuth, (req, res) => {
+  try {
+    const { sourceId } = req.query;
+    
+    // Filter data by source if sourceId is provided
+    let dataToAnalyze = uploadedData;
+    if (sourceId) {
+      dataToAnalyze = uploadedData.filter(record => record._dataSourceId === sourceId);
+      console.log(`Filtering by sourceId: ${sourceId}`);
+      console.log(`Total uploaded data: ${uploadedData.length}`);
+      console.log(`Filtered data: ${dataToAnalyze.length}`);
+      console.log(`Sample record:`, dataToAnalyze[0]);
+    }
+
+    // Extract filters from query parameters
+    const filters = {
+      area: req.query.area,
+      department: req.query.department,
+      category: req.query.category,
+      channel: req.query.channel,
+      search: req.query.search
+    };
+
     // Generate detailed analytics data
-    const analyticsData = generateDetailedAnalytics(dataToAnalyze);
+    const analyticsData = generateDetailedAnalytics(dataToAnalyze, filters);
     
     res.json({
       success: true,
@@ -620,179 +1090,1045 @@ app.delete('/api/v1/data/sources/:id', mockAuth, (req, res) => {
   }
 });
 
-// Generate detailed analytics data
-const generateDetailedAnalytics = (data) => {
+// Generate detailed analytics data - Enhanced for refined call centre data
+const generateDetailedAnalytics = (data, filters = {}) => {
+  console.log('generateDetailedAnalytics called with:', data.length, 'records');
+  console.log('Sample record:', data[0]);
+  
   if (data.length === 0) {
     // Return mock data if no uploaded data
     return {
-      complaints: {
-        monthlyCount: [
-          { month: 'Jan', count: 45, previousMonthCount: 42, percentageChange: 7.1 },
-          { month: 'Feb', count: 52, previousMonthCount: 45, percentageChange: 15.6 },
-          { month: 'Mar', count: 38, previousMonthCount: 52, percentageChange: -26.9 },
-          { month: 'Apr', count: 61, previousMonthCount: 38, percentageChange: 60.5 },
-          { month: 'May', count: 48, previousMonthCount: 61, percentageChange: -21.3 },
-          { month: 'Jun', count: 55, previousMonthCount: 48, percentageChange: 14.6 },
-          { month: 'Jul', count: 42, previousMonthCount: 55, percentageChange: -23.6 },
-          { month: 'Aug', count: 58, previousMonthCount: 42, percentageChange: 38.1 },
-          { month: 'Sep', count: 49, previousMonthCount: 58, percentageChange: -15.5 },
-          { month: 'Oct', count: 53, previousMonthCount: 49, percentageChange: 8.2 },
-          { month: 'Nov', count: 47, previousMonthCount: 53, percentageChange: -11.3 },
-          { month: 'Dec', count: 51, previousMonthCount: 47, percentageChange: 8.5 }
-        ],
-        totalComplaints: 599,
-        currentMonthComplaints: 51,
-        previousMonthComplaints: 47,
-        percentageChange: 8.5
+      kpis: {
+        totalComplaints: 1247,
+        slaMetPercentage: 87.3,
+        averageResolutionTime: 18.5,
+        openVsClosed: {
+          open: 156,
+          closed: 1091
+        }
       },
-      departmentResolution: [
-        { department: 'Water Services', totalLogged: 150, totalResolved: 135, averageResolutionTime: 2.5, resolutionRate: 90.0 },
-        { department: 'Electricity', totalLogged: 120, totalResolved: 96, averageResolutionTime: 3.2, resolutionRate: 80.0 },
-        { department: 'Waste Management', totalLogged: 100, totalResolved: 75, averageResolutionTime: 4.1, resolutionRate: 75.0 },
-        { department: 'Road Maintenance', totalLogged: 80, totalResolved: 64, averageResolutionTime: 5.2, resolutionRate: 80.0 },
-        { department: 'Public Safety', totalLogged: 60, totalResolved: 54, averageResolutionTime: 1.8, resolutionRate: 90.0 }
+      dailyTrend: [
+        { date: '2024-01-01', complaints: 12, resolved: 8 },
+        { date: '2024-01-02', complaints: 15, resolved: 11 },
+        { date: '2024-01-03', complaints: 8, resolved: 14 },
+        { date: '2024-01-04', complaints: 22, resolved: 9 },
+        { date: '2024-01-05', complaints: 18, resolved: 16 },
+        { date: '2024-01-06', complaints: 14, resolved: 12 },
+        { date: '2024-01-07', complaints: 9, resolved: 18 }
       ],
-      complaintsByCategory: [
-        { category: 'Service Request', count: 180, percentage: 30.1 },
-        { category: 'Complaint', count: 150, percentage: 25.0 },
-        { category: 'Emergency', count: 120, percentage: 20.0 },
-        { category: 'Inquiry', count: 90, percentage: 15.0 },
-        { category: 'Maintenance', count: 59, percentage: 9.9 }
+      topCategories: [
+        { category: 'Infrastructure', count: 89, percentage: 29.9 },
+        { category: 'Housing', count: 67, percentage: 22.5 },
+        { category: 'Health Services', count: 45, percentage: 15.1 },
+        { category: 'Education', count: 34, percentage: 11.4 },
+        { category: 'Transport', count: 28, percentage: 9.4 },
+        { category: 'Environment', count: 35, percentage: 11.7 }
       ],
-      complaintsByWard: [
-        { ward: 'Ward A', count: 120, percentage: 20.0 },
-        { ward: 'Ward B', count: 110, percentage: 18.4 },
-        { ward: 'Ward C', count: 95, percentage: 15.9 },
-        { ward: 'Ward D', count: 85, percentage: 14.2 },
-        { ward: 'Ward E', count: 75, percentage: 12.5 },
-        { ward: 'Ward F', count: 65, percentage: 10.8 },
-        { ward: 'Ward G', count: 49, percentage: 8.2 }
+      slaByDepartment: [
+        { department: 'Public Works', slaMet: 76, slaTotal: 89, slaPercentage: 85.4 },
+        { department: 'Housing', slaMet: 58, slaTotal: 67, slaPercentage: 86.6 },
+        { department: 'Health', slaMet: 38, slaTotal: 45, slaPercentage: 84.4 },
+        { department: 'Education', slaMet: 29, slaTotal: 34, slaPercentage: 85.3 },
+        { department: 'Transport', slaMet: 24, slaTotal: 28, slaPercentage: 85.7 },
+        { department: 'Environment', slaMet: 30, slaTotal: 35, slaPercentage: 85.7 }
       ],
-      resolutionByDepartment: [
-        { department: 'Water Services', logged: 150, closed: 135, resolutionRate: 90.0, averageTime: 2.5 },
-        { department: 'Electricity', logged: 120, closed: 96, resolutionRate: 80.0, averageTime: 3.2 },
-        { department: 'Waste Management', logged: 100, closed: 75, resolutionRate: 75.0, averageTime: 4.1 },
-        { department: 'Road Maintenance', logged: 80, closed: 64, resolutionRate: 80.0, averageTime: 5.2 },
-        { department: 'Public Safety', logged: 60, closed: 54, resolutionRate: 90.0, averageTime: 1.8 }
+      channelMix: [
+        { channel: 'Phone', count: 456, percentage: 36.6 },
+        { channel: 'Email', count: 312, percentage: 25.0 },
+        { channel: 'Online Portal', count: 234, percentage: 18.8 },
+        { channel: 'Walk-in', count: 156, percentage: 12.5 },
+        { channel: 'Social Media', count: 89, percentage: 7.1 }
+      ],
+      complaintsByArea: [
+        { areaOfficialName: 'Central Business District', areaPropertyName: 'CBD', complaintCount: 89, topCategory: 'Infrastructure' },
+        { areaOfficialName: 'Residential North', areaPropertyName: 'Res North', complaintCount: 67, topCategory: 'Housing' },
+        { areaOfficialName: 'Industrial Zone', areaPropertyName: 'Industrial', complaintCount: 45, topCategory: 'Environment' },
+        { areaOfficialName: 'Suburban East', areaPropertyName: 'Sub East', complaintCount: 34, topCategory: 'Transport' },
+        { areaOfficialName: 'Coastal Area', areaPropertyName: 'Coastal', complaintCount: 28, topCategory: 'Health Services' }
+      ],
+      monthlyComparison: [
+        { month: 'Jan 2024', count: 45, previousMonthCount: 38, percentageChange: 18.4 },
+        { month: 'Feb 2024', count: 52, previousMonthCount: 45, percentageChange: 15.6 },
+        { month: 'Mar 2024', count: 38, previousMonthCount: 52, percentageChange: -26.9 },
+        { month: 'Apr 2024', count: 61, previousMonthCount: 38, percentageChange: 60.5 },
+        { month: 'May 2024', count: 47, previousMonthCount: 61, percentageChange: -23.0 },
+        { month: 'Jun 2024', count: 55, previousMonthCount: 47, percentageChange: 17.0 }
       ]
     };
   }
 
-  // Analyze uploaded data
-  const totalRecords = data.length;
-  const wardCounts = {};
+  // Apply filters
+  let filteredData = data;
+  if (filters.area) {
+    filteredData = filteredData.filter(record => 
+      (record['Area Official Name'] || record.areaOfficialName || record.AreaOfficialName) === filters.area
+    );
+  }
+  if (filters.department && filters.department !== 'all') {
+    filteredData = filteredData.filter(record => 
+      (record['Department name'] || record['Department'] || record.department || record.Department) === filters.department
+    );
+  }
+  if (filters.category && filters.category !== 'all') {
+    filteredData = filteredData.filter(record => 
+      (record['Call Category'] || record['Category'] || record.category || record.Category || record.InsightType) === filters.category
+    );
+  }
+  if (filters.channel && filters.channel !== 'all') {
+    filteredData = filteredData.filter(record => 
+      (record['Channel (channel used log the call)'] || record['Reported By Channel'] || record.reportedByChannel || record.ReportedByChannel) === filters.channel
+    );
+  }
+  if (filters.search) {
+    const searchLower = filters.search.toLowerCase();
+    filteredData = filteredData.filter(record => 
+      (record['Area Official Name'] || record.areaOfficialName || record.AreaOfficialName || '').toLowerCase().includes(searchLower) ||
+      (record['Area Property Name'] || record.areaPropertyName || record.AreaPropertyName || '').toLowerCase().includes(searchLower)
+    );
+  }
+
+  // Process filtered data
+  const departments = [...new Set(filteredData.map(record => record['Department name'] || record['Department'] || record.department || record.Department).filter(Boolean))];
+  const categories = [...new Set(filteredData.map(record => record['Call Category'] || record['Category'] || record.category || record.Category || record.InsightType).filter(Boolean))];
+  const channels = [...new Set(filteredData.map(record => record['Channel (channel used log the call)'] || record['Reported By Channel'] || record.reportedByChannel || record.ReportedByChannel).filter(Boolean))];
+  const areas = [...new Set(filteredData.map(record => record['Area Official Name'] || record.areaOfficialName || record.AreaOfficialName).filter(Boolean))];
+  
+  const totalComplaints = filteredData.length;
+  const closedComplaints = filteredData.filter(record => record['Call Status'] === 'Closed' || record['Status'] === 'Closed' || record.status === 'closed' || record.Status === 'Closed').length;
+  const openComplaints = totalComplaints - closedComplaints;
+  
+  // Calculate KPIs
+  const slaMet = filteredData.filter(record => {
+    try {
+      const dueDate = record['Due Date'] || record.dueDate || record.DueDate;
+      const closedDate = record['Date Closed'] || record.dateClosed || record.DateClosed;
+      if (!dueDate || !closedDate) return false;
+      
+      const due = new Date(dueDate);
+      const closed = new Date(closedDate);
+      
+      // Skip if either date is invalid
+      if (isNaN(due.getTime()) || isNaN(closed.getTime())) {
+        return false;
+      }
+      
+      return closed <= due;
+    } catch (error) {
+      return false;
+    }
+  }).length;
+  
+  const averageResolutionTime = filteredData.reduce((sum, record) => {
+    try {
+      const reportedDate = new Date(record['Reported Date'] || record.reportedDate || record.ReportedDate || record.date);
+      const closedDate = new Date(record['Date Closed'] || record.dateClosed || record.DateClosed || Date.now());
+      
+      // Skip if either date is invalid
+      if (isNaN(reportedDate.getTime()) || isNaN(closedDate.getTime())) {
+        return sum;
+      }
+      
+      return sum + (closedDate - reportedDate) / (1000 * 60 * 60); // hours
+    } catch (error) {
+      return sum; // Skip records with invalid dates
+    }
+  }, 0) / Math.max(totalComplaints, 1);
+
+  // Generate daily trend - find date range from data and create appropriate trend
+  const dailyTrend = [];
+  
+  // Get all valid reported dates from data
+  const allDates = filteredData
+    .map(record => {
+      try {
+        const date = new Date(record['Reported Date'] || record.reportedDate || record.ReportedDate || record.date);
+        return !isNaN(date.getTime()) ? date : null;
+      } catch (error) {
+        return false;
+      }
+    })
+    .filter(date => date !== null)
+    .sort((a, b) => a - b);
+  
+  if (allDates.length > 0) {
+    // Use the actual date range from data
+    const startDate = allDates[0];
+    const endDate = allDates[allDates.length - 1];
+    const daysDiff = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+    const trendDays = Math.min(daysDiff, 15); // Limit to 15 days or actual range
+    
+    for (let i = 0; i < trendDays; i++) {
+      const currentDate = new Date(startDate);
+      currentDate.setDate(startDate.getDate() + i);
+      const dateStr = currentDate.toISOString().split('T')[0];
+      
+      const dayComplaints = filteredData.filter(record => {
+        try {
+          const recordDate = new Date(record['Reported Date'] || record.reportedDate || record.ReportedDate || record.date);
+          return !isNaN(recordDate.getTime()) && recordDate.toISOString().split('T')[0] === dateStr;
+        } catch (error) {
+          return false;
+        }
+      }).length;
+      
+      const dayResolved = filteredData.filter(record => {
+        try {
+          const recordDate = new Date(record['Date Closed'] || record.dateClosed || record.DateClosed || record.date);
+          return !isNaN(recordDate.getTime()) && recordDate.toISOString().split('T')[0] === dateStr;
+        } catch (error) {
+          return false;
+        }
+      }).length;
+      
+      dailyTrend.push({
+        date: dateStr,
+        complaints: dayComplaints,
+        resolved: dayResolved
+      });
+    }
+  } else {
+    // Fallback: generate last 7 days trend
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date();
+      date.setDate(date.getDate() - i);
+      const dateStr = date.toISOString().split('T')[0];
+      
+      dailyTrend.push({
+        date: dateStr,
+        complaints: 0,
+        resolved: 0
+      });
+    }
+  }
+
+  // Calculate top categories
   const categoryCounts = {};
-  const departmentCounts = {};
-  const monthlyData = {};
-
-  // Process each record
-  data.forEach((record, index) => {
-    // Count by ward (handle both lowercase and capitalized field names)
-    const ward = record.ward || record.Ward;
-    if (ward) {
-      wardCounts[ward] = (wardCounts[ward] || 0) + 1;
+  filteredData.forEach(record => {
+    const category = record['Call Category'] || record['Category'] || record.category || record.Category || record.InsightType;
+    if (category) {
+      categoryCounts[category] = (categoryCounts[category] || 0) + 1;
     }
-
-    // Count by category/type (handle both lowercase and capitalized field names)
-    // Prioritize InsightType for better grouping, then fall back to Category
-    const category = record.InsightType || record.insightType || record.type || record.Type || 
-                     record.serviceType || record.ServiceType || record.category || record.Category || 'General';
-    categoryCounts[category] = (categoryCounts[category] || 0) + 1;
-
-    // Count by department (handle both lowercase and capitalized field names)
-    const department = record.department || record.Department || 'General Services';
-    departmentCounts[department] = (departmentCounts[department] || 0) + 1;
-
-    // Monthly data (use ReportedDate if available, otherwise use upload date)
-    let uploadDate;
-    if (record.ReportedDate || record.reportedDate || record.createdAt) {
-      uploadDate = new Date(record.ReportedDate || record.reportedDate || record.createdAt);
-    } else {
-      uploadDate = new Date(record._uploadedAt || new Date());
-    }
-    const monthKey = uploadDate.toLocaleDateString('en-US', { month: 'short' });
-    monthlyData[monthKey] = (monthlyData[monthKey] || 0) + 1;
   });
+  
+  const topCategories = Object.entries(categoryCounts).map(([category, count]) => ({
+    category,
+    count,
+    percentage: (count / totalComplaints) * 100
+  })).sort((a, b) => b.count - a.count);
 
-  // Generate monthly complaints data
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  const monthlyCount = months.map((month, index) => {
-    const count = monthlyData[month] || Math.floor(Math.random() * 20) + 30;
-    const previousMonth = months[index - 1] || months[11];
-    const previousCount = monthlyData[previousMonth] || Math.floor(Math.random() * 20) + 30;
-    const percentageChange = previousCount > 0 ? ((count - previousCount) / previousCount) * 100 : 0;
+  // Calculate SLA by department
+  const slaByDepartment = departments.map(dept => {
+    const deptRecords = filteredData.filter(record => (record['Department name'] || record['Department'] || record.department || record.Department) === dept);
+    const deptSlaMet = deptRecords.filter(record => {
+      try {
+        const dueDate = record['Due Date'] || record.dueDate || record.DueDate;
+        const closedDate = record['Date Closed'] || record.dateClosed || record.DateClosed;
+        if (!dueDate || !closedDate) return false;
+        
+        const due = new Date(dueDate);
+        const closed = new Date(closedDate);
+        
+        // Skip if either date is invalid
+        if (isNaN(due.getTime()) || isNaN(closed.getTime())) {
+          return false;
+        }
+        
+        return closed <= due;
+      } catch (error) {
+        return false;
+      }
+    }).length;
     
     return {
-      month,
-      count,
-      previousMonthCount: previousCount,
-      percentageChange
+      department: dept,
+      slaMet: deptSlaMet,
+      slaTotal: deptRecords.length,
+      slaPercentage: deptRecords.length > 0 ? (deptSlaMet / deptRecords.length) * 100 : 0
     };
   });
 
-  // Convert to arrays for charts
-  const complaintsByCategory = Object.entries(categoryCounts)
-    .map(([category, count]) => ({
-      category,
-      count,
-      percentage: (count / totalRecords) * 100
-    }))
-    .sort((a, b) => b.count - a.count);
+  // Calculate channel mix
+  const channelCounts = {};
+  filteredData.forEach(record => {
+    const channel = record['Reported By Channel'] || record.reportedByChannel || record.ReportedByChannel;
+    if (channel) {
+      channelCounts[channel] = (channelCounts[channel] || 0) + 1;
+    }
+  });
+  
+  const channelMix = Object.entries(channelCounts).map(([channel, count]) => ({
+    channel,
+    count,
+    percentage: (count / totalComplaints) * 100
+  })).sort((a, b) => b.count - a.count);
 
-  const complaintsByWard = Object.entries(wardCounts)
-    .map(([ward, count]) => ({
-      ward,
-      count,
-      percentage: (count / totalRecords) * 100
-    }))
-    .sort((a, b) => b.count - a.count);
-
-  const departmentResolution = Object.entries(departmentCounts)
-    .map(([department, totalLogged]) => {
-      const totalResolved = Math.floor(totalLogged * (0.7 + Math.random() * 0.25)); // 70-95% resolution rate
-      const averageResolutionTime = 1 + Math.random() * 5; // 1-6 days
-      const resolutionRate = (totalResolved / totalLogged) * 100;
+  // Calculate complaints by area
+  const areaCounts = {};
+  const areaTopCategories = {};
+  filteredData.forEach(record => {
+    const area = record['Area Official Name'] || record.areaOfficialName || record.AreaOfficialName;
+    const areaProp = record['Area Property Name'] || record.areaPropertyName || record.AreaPropertyName;
+    const category = record['Category'] || record.category || record.Category || record.InsightType;
+    
+    if (area) {
+      const key = `${area}|${areaProp || 'Unknown'}`;
+      areaCounts[key] = (areaCounts[key] || 0) + 1;
       
-      return {
-        department,
-        totalLogged,
-        totalResolved,
-        averageResolutionTime,
-        resolutionRate
-      };
-    });
+      if (category) {
+        if (!areaTopCategories[key]) areaTopCategories[key] = {};
+        areaTopCategories[key][category] = (areaTopCategories[key][category] || 0) + 1;
+      }
+    }
+  });
+  
+  const complaintsByArea = Object.entries(areaCounts).map(([key, count]) => {
+    const [areaOfficialName, areaPropertyName] = key.split('|');
+    const topCategory = areaTopCategories[key] 
+      ? Object.entries(areaTopCategories[key]).sort((a, b) => b[1] - a[1])[0][0]
+      : 'Unknown';
+    
+    return {
+      areaOfficialName,
+      areaPropertyName,
+      complaintCount: count,
+      topCategory
+    };
+  }).sort((a, b) => b.complaintCount - a.complaintCount);
 
-  const resolutionByDepartment = departmentResolution.map(dept => ({
-    department: dept.department,
-    logged: dept.totalLogged,
-    closed: dept.totalResolved,
-    resolutionRate: dept.resolutionRate,
-    averageTime: dept.averageResolutionTime
+  // Generate monthly comparison
+  const monthlyData = {};
+  filteredData.forEach(record => {
+    const date = new Date(record.reportedDate || record.ReportedDate || record.date || Date.now());
+    const monthKey = date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    monthlyData[monthKey] = (monthlyData[monthKey] || 0) + 1;
+  });
+  
+  const monthlyComparison = Object.entries(monthlyData).map(([month, count], index, array) => ({
+    month,
+    count,
+    previousMonthCount: index > 0 ? array[index - 1][1] : 0,
+    percentageChange: index > 0 ? ((count - array[index - 1][1]) / array[index - 1][1] * 100) : 0
   }));
 
-  const currentMonth = new Date().toLocaleDateString('en-US', { month: 'short' });
-  const previousMonth = months[months.indexOf(currentMonth) - 1] || months[11];
-  const currentMonthData = monthlyCount.find(m => m.month === currentMonth);
-  const previousMonthData = monthlyCount.find(m => m.month === previousMonth);
-
   return {
-    complaints: {
-      monthlyCount,
-      totalComplaints: totalRecords,
-      currentMonthComplaints: currentMonthData?.count || 0,
-      previousMonthComplaints: previousMonthData?.count || 0,
-      percentageChange: currentMonthData?.percentageChange || 0
+    kpis: {
+      totalComplaints,
+      slaMetPercentage: totalComplaints > 0 ? (slaMet / totalComplaints) * 100 : 0,
+      averageResolutionTime: averageResolutionTime || 0,
+      openVsClosed: {
+        open: openComplaints,
+        closed: closedComplaints
+      }
     },
-    departmentResolution,
-    complaintsByCategory,
-    complaintsByWard,
-    resolutionByDepartment
+    dailyTrend,
+    topCategories,
+    slaByDepartment,
+    channelMix,
+    complaintsByArea,
+    monthlyComparison
   };
 };
+
+// Hotspot Analysis endpoint
+app.get('/api/v1/analytics/hotspots', mockAuth, (req, res) => {
+  try {
+    const hotspotData = {
+      wards: [
+        {
+          id: 'ward-cbd',
+          name: 'Central Business District',
+          officialName: 'CBD Ward 1',
+          complaintCount: 89,
+          resolutionRate: 85.4,
+          avgResolutionTime: 2.1,
+          riskLevel: 'critical',
+          demographics: {
+            population: 23400,
+            areaSize: 2.1,
+            density: 11142
+          }
+        }
+      ],
+      cityOverview: {
+        totalWards: 5,
+        highRiskWards: 2,
+        activeHotspots: 4,
+        avgRiskScore: 6.2
+      }
+    };
+
+    res.json({ success: true, data: hotspotData });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Failed to generate hotspot analysis',
+      error: error.message
+    });
+  }
+});
+
+// Ward Map endpoint
+app.get('/api/v1/analytics/ward-map', mockAuth, (req, res) => {
+  try {
+    const mapData = {
+      wardBoundaries: [
+        {
+          id: 'ward-cbd',
+          name: 'Central Business District',
+          properties: {
+            complaintCount: 89,
+            resolutionRate: 85.4,
+            riskLevel: 'critical'
+          }
+        }
+      ],
+      hotspots: [
+        {
+          id: 'hotspot-cbd-1',
+          name: 'Peak Traffic',
+          type: 'complaint',
+          severity: 'critical'
+        }
+      ]
+    };
+
+    res.json({ success: true, data: mapData });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: 'Failed to generate ward map data',
+      error: error.message
+    });
+  }
+});
+
+// Generate comprehensive analytics for refined call centre data
+const generateComprehensiveAnalytics = (data, filters = {}) => {
+  // Filter data based on filters
+  let filteredData = data.filter(record => {
+    // Only process refined call centre data (has the specific field name)
+    if (!record['Reported date (date complaint was logged)']) return false;
+    
+    if (filters.ward && filters.ward !== 'all') {
+      return parseInt(record['Ward No']) === parseInt(filters.ward);
+    }
+    if (filters.department && filters.department !== 'all') {
+      return record['Department name'] === filters.department;
+    }
+    if (filters.category && filters.category !== 'all') {
+      return record['Call Category'] === filters.category;
+    }
+    if (filters.channel && filters.channel !== 'all') {
+      return record['Channel (channel used log the call)'] === filters.channel;
+    }
+    if (filters.status && filters.status !== 'all') {
+      return record['Call Status'] === filters.status;
+    }
+    
+    return true;
+  });
+
+  // Calculate KPIs
+  const totalRecord = filteredData.length;
+  const closedRecords = filteredData.filter(r => r['Call Status'] === 'Closed');
+  const openRecords = filteredData.filter(r => r['Call Status'] === 'Open');
+  
+  // Resolution time analytics
+  const resolutionHours = closedRecords
+    .map(r => r['Resolution Hours'])
+    .filter(h => h && !isNaN(h));
+  
+  const avgResolutionHours = resolutionHours.length > 0 
+    ? resolutionHours.reduce((sum, h) => sum + h, 0) / resolutionHours.length 
+    : 0;
+  
+  const avgResolutionDays = avgResolutionHours / 24;
+  
+  // SLA Performance (48-hour SLA)
+  const slaMetRecords = closedRecords.filter(r => r['Resolution Hours'] <= 48);
+  const slaMetPercentage = closedRecords.length > 0 
+    ? (slaMetRecords.length / closedRecords.length) * 100 
+    : 0;
+  
+  // Open age analytics
+  const openAges = openRecords
+    .map(r => r['Open Age (days)'])
+    .filter(d => d && !isNaN(d));
+  
+  const avgOpenAge = openAges.length > 0 
+    ? openAges.reduce((sum, d) => sum + d, 0) / openAges.length 
+    : 0;
+
+  // Department performance
+  const departmentStats = {};
+  filteredData.forEach(record => {
+    const dept = record['Department name'];
+    if (!departmentStats[dept]) {
+      departmentStats[dept] = {
+        total: 0,
+        closed: 0,
+        open: 0,
+        resolutionHours: [],
+        slaMet: 0
+      };
+    }
+    
+    departmentStats[dept].total++;
+    if (record['Call Status'] === 'Closed') {
+      departmentStats[dept].closed++;
+      if (record['Resolution Hours'] && !isNaN(record['Resolution Hours'])) {
+        departmentStats[dept].resolutionHours.push(record['Resolution Hours']);
+        if (record['Resolution Hours'] <= 48) {
+          departmentStats[dept].slaMet++;
+        }
+      }
+    } else {
+      departmentStats[dept].open++;
+    }
+  });
+
+  const slaByDepartment = Object.entries(departmentStats).map(([dept, stats]) => ({
+    department: dept,
+    totalComplaints: stats.total,
+    closedComplaints: stats.closed,
+    openComplaints: stats.open,
+    slaMet: stats.slaMet,
+    slaPercentage: stats.closed > 0 ? (stats.slaMet / stats.closed) * 100 : 0,
+    avgResolutionHours: stats.resolutionHours.length > 0 
+      ? stats.resolutionHours.reduce((sum, h) => sum + h, 0) / stats.resolutionHours.length 
+      : 0
+  }));
+
+  // Category analytics
+  const categoryStats = {};
+  filteredData.forEach(record => {
+    const category = record['Call Category'];
+    categoryStats[category] = (categoryStats[category] || 0) + 1;
+  });
+
+  const topCategories = Object.entries(categoryStats)
+    .map(([category, count]) => ({ category, count, percentage: (count / totalRecord) * 100 }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 10);
+
+  // Ward analytics
+  const wardStats = {};
+  filteredData.forEach(record => {
+    const ward = parseInt(record['Ward No']);
+    if (!wardStats[ward]) {
+      wardStats[ward] = { total: 0, closed: 0, open: 0, resolutionHours: [] };
+    }
+    
+    wardStats[ward].total++;
+    if (record['Call Status'] === 'Closed') {
+      wardStats[ward].closed++;
+      if (record['Resolution Hours'] && !isNaN(record['Resolution Hours'])) {
+        wardStats[ward].resolutionHours.push(record['Resolution Hours']);
+      }
+    } else {
+      wardStats[ward].open++;
+    }
+  });
+
+  const complaintsByWard = Object.entries(wardStats).map(([ward, stats]) => ({
+    ward: parseInt(ward),
+    totalComplaints: stats.total,
+    closedComplaints: stats.closed,
+    openComplaints: stats.open,
+    resolutionRate: stats.total > 0 ? (stats.closed / stats.total) * 100 : 0,
+    avgResolutionHours: stats.resolutionHours.length > 0 
+      ? stats.resolutionHours.reduce((sum, h) => sum + h, 0) / stats.resolutionHours.length 
+      : 0
+  })).sort((a, b) => b.totalComplaints - a.totalComplaints);
+
+  // Channel analytics
+  const channelStats = {};
+  filteredData.forEach(record => {
+    const channel = record['Channel (channel used log the call)'];
+    channelStats[channel] = (channelStats[channel] || 0) + 1;
+  });
+
+  const channelMix = Object.entries(channelStats)
+    .map(([channel, count]) => ({ channel, count, percentage: (count / totalRecord) * 100 }))
+    .sort((a, b) => b.count - a.count);
+
+  return {
+    kpis: {
+      totalComplaints: totalRecord,
+      resolutionRate: totalRecord > 0 ? ((closedRecords.length / totalRecord) * 100).toFixed(1) : 0,
+      slaMetPercentage: parseFloat(slaMetPercentage.toFixed(1)),
+      averageResolutionHours: parseFloat(avgResolutionHours.toFixed(1)),
+      averageResolutionDays: parseFloat(avgResolutionDays.toFixed(2)),
+      avgOpenAge: parseFloat(avgOpenAge.toFixed(1)),
+      openVsClosed: {
+        open: openRecords.length,
+        closed: closedRecords.length,
+        total: totalRecord
+      }
+    },
+    slaByDepartment,
+    topCategories,
+    complaintsByWard,
+    channelMix,
+    geographic: {
+      totalWards: Object.keys(wardStats).length,
+      highActivityWards: complaintsByWard.filter(w => w.totalComplaints > complaintsByWard[0].totalComplaints * 0.8).length,
+      avgComplaintsPerWard: parseFloat((totalRecord / Object.keys(wardStats).length).toFixed(1))
+    },
+    performanceMetrics: {
+      fastestResolution: resolutionHours.length > 0 ? Math.min(...resolutionHours) : 0,
+      slowestResolution: resolutionHours.length > 0 ? Math.max(...resolutionHours) : 0,
+      mostActiveChannel: channelMix.length > 0 ? channelMix[0].channel : 'N/A',
+      mostActiveWard: complaintsByWard.length > 0 ? complaintsByWard[0].ward : 0,
+      mostActiveCategory: topCategories.length > 0 ? topCategories[0].category : 'N/A'
+    }
+  };
+};
+
+// Campaign Intelligence Endpoints
+// Generate campaign opportunities from hotspot data
+app.post('/api/v1/campaigns/opportunities', (req, res) => {
+  try {
+    const { hotspots } = req.body;
+    
+    const opportunities = hotspots.map(hotspot => {
+      let type, priority, impact;
+      
+      if (hotspot.severity > 6) {
+        priority = 'high';
+        impact = 'high';
+      } else if (hotspot.severity > 4) {
+        priority = 'medium';
+        impact = 'medium';
+      } else {
+        priority = 'low';
+        impact = 'low';
+      }
+      
+      if (hotspot.type === 'geographic') {
+        type = 'prevention';
+      } else if (hotspot.type === 'service') {
+        type = 'improvement';
+      } else {
+        type = 'awareness';
+      }
+      
+      return {
+        id: `opportunity-${hotspot.id}`,
+        type,
+        title: `${hotspot.title} - Campaign Opportunity`,
+        description: `Proactive campaign to address recurring issues in ${hotspot.areas.join(', ')}`,
+        priority,
+        impact,
+        feasibility: 'medium',
+        targetAudience: {
+          demographics: { ward: hotspot.areas[0] },
+          behavior: { 'service-dependent': true },
+          preferences: { channels: ['Email', 'Website', 'SMS'] }
+        },
+        contentStrategy: {
+          messaging: `Addressing ${hotspot.title.toLowerCase()} concerns`,
+          tone: 'informative',
+          format: 'multimedia',
+          frequency: 'weekly'
+        },
+        implementation: {
+          budget: hotspot.severity * 1000,
+          timeline: 7 + hotspot.severity,
+          resources: ['Community team', 'Digital tools'],
+          channels: ['Email', 'Website', 'SMS']
+        },
+        expectedOutcomes: {
+          metrics: ['Reduce complaints by 30%', 'Improve satisfaction'],
+          timeframe: '3 months'
+        },
+        metrics: ['complaint-reduction', 'satisfaction-improvement', 'engagement-rate']
+      };
+    });
+    
+    res.json({
+      success: true,
+      data: {
+        opportunities,
+        total: opportunities.length,
+        priorities: {
+          high: opportunities.filter(o => o.priority === 'high').length,
+          medium: opportunities.filter(o => o.priority === 'medium').length,
+          low: opportunities.filter(o => o.priority === 'low').length
+        }
+      },
+      message: 'Campaign opportunities generated successfully'
+    });
+  } catch (error) {
+    console.error('Error generating campaign opportunities:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to generate campaign opportunities'
+    });
+  }
+});
+
+// Generate campaign interventions
+app.post('/api/v1/campaigns/interventions', (req, res) => {
+  try {
+    const { hotspots, budget, timeframe } = req.body;
+    
+    const interventions = [];
+    
+    hotspots.forEach(hotspot => {
+      if (hotspot.severity > 7) {
+        // High severity - Emergency intervention
+        interventions.push({
+          id: `emergency-${hotspot.id}`,
+          type: 'emergency',
+          title: `Emergency Response - ${hotspot.title}`,
+          description: `Immediate intervention required to address critical service issues`,
+          targetWards: hotspot.areas,
+          targetAudience: {
+            demographics: { 'affected-residents': 100 },
+            behavior: { 'urgent-communication-needed': true },
+            preferences: { 'immediate-channels': ['SMS', 'Phone'] }
+          },
+          contentStrategy: {
+            messaging: 'Clear, urgent communication about service disruptions',
+            tone: 'urgent',
+            format: 'emergency-alerts',
+            frequency: 'immediate'
+          },
+          channels: ['SMS', 'Phone Calls', 'Website Alerts', 'Social Media'],
+          timeline: {
+            phases: [
+              {
+                id: 'immediate-response',
+                name: 'Emergency Response',
+                duration: 1,
+                objectives: ['Notify affected residents', 'Deploy emergency resources'],
+                activities: ['Send emergency alerts', 'Activate response teams'],
+                deliverables: ['Emergency communication sent', 'Response teams deployed']
+              },
+              {
+                id: 'resolution-update',
+                name: 'Resolution Update',
+                duration: 2,
+                objectives: ['Provide resolution updates', 'Manage expectations'],
+                activities: ['Regular status updates', 'Stakeholder communication'],
+                deliverables: ['Daily status reports', 'Resident notifications']
+              }
+            ]
+          },
+          budget: {
+            estimated: hotspot.severity * 1000,
+            breakdown: [
+              { category: 'Emergency Response', amount: hotspot.severity * 600, percentage: 60 },
+              { category: 'Communication', amount: hotspot.severity * 200, percentage: 20 },
+              { category: 'Resources', amount: hotspot.severity * 200, percentage: 20 }
+            ]
+          },
+          expectedImpact: {
+            shortTerm: { metrics: ['Reduce complaint volume by 50%', 'Improve service satisfaction'] },
+            longTerm: { metrics: ['Prevent escalation', 'Build community trust'] },
+            kpis: ['Response time < 1 hour', 'Resolution rate > 90%', 'Satisfaction score > 7/10']
+          },
+          implementation: {
+            prerequisites: ['Emergency protocols', 'Response team availability', 'Communication templates'],
+            resources: ['Emergency response team', 'Communication specialists', 'Technical support'],
+            timeline: { planning: 0.5, execution: 2, evaluation: 1 },
+            risks: [
+              {
+                risk: 'Insufficient resources',
+                probability: 'medium',
+                impact: 'high',
+                mitigation: 'Pre-arranged partnerships and backup plans'
+              }
+            ]
+          }
+        });
+      } else if (hotspot.severity > 4) {
+        // Medium severity - Educational intervention
+        interventions.push({
+          id: `educational-${hotspot.id}`,
+          type: 'educational',
+          title: `Service Education - ${hotspot.title}`,
+          description: `Educational campaign to help residents understand services and improve self-service usage`,
+          targetWards: hotspot.areas,
+          targetAudience: {
+            demographics: { 'mixed-education-levels': true },
+            behavior: { 'learning-oriented': true },
+            preferences: { 'multiple-formats': ['Visual', 'Written', 'Interactive'] }
+          },
+          contentStrategy: {
+            messaging: 'Educational content about service procedures and available options',
+            tone: 'helpful',
+            format: 'educational-content',
+            frequency: 'twice-weekly'
+          },
+          channels: ['Website', 'Email', 'Printed Materials', 'Community Meetings'],
+          timeline: {
+            phases: [
+              {
+                id: 'content-development',
+                name: 'Content Development',
+                duration: 1,
+                objectives: ['Create educational materials', 'Develop content strategy'],
+                activities: ['Research service procedures', 'Design educational content'],
+                deliverables: ['Educational materials', 'Content calendar']
+              },
+              {
+                id: 'community-outreach',
+                name: 'Community Outreach',
+                duration: 2,
+                objectives: ['Distribute educational materials', 'Conduct community sessions'],
+                activities: ['Material distribution', 'Community presentations'],
+                deliverables: ['Materials distributed', 'Community sessions completed']
+              }
+            ]
+          },
+          budget: {
+            estimated: hotspot.severity * 500,
+            breakdown: [
+              { category: 'Content Development', amount: hotspot.severity * 200, percentage: 40 },
+              { category: 'Distribution', amount: hotspot.severity * 150, percentage: 30 },
+              { category: 'Community Engagement', amount: hotspot.severity * 150, percentage: 30 }
+            ]
+          },
+          expectedImpact: {
+            shortTerm: { metrics: ['Increase self-service adoption by 30%', 'Reduce basic queries'] },
+            longTerm: { metrics: ['Improve service literacy', 'Reduce recurring complaints'] },
+            kpis: ['Self-service usage increase', 'Complaint complexity reduction', 'Satisfaction improvement']
+          }
+        });
+      } else {
+        // Low severity - Preventive intervention
+        interventions.push({
+          id: `preventive-${hotspot.id}`,
+          type: 'proactive',
+          title: `Preventive Maintenance - ${hotspot.title}`,
+          description: `Proactive communication about preventive measures to avoid service issues`,
+          targetWards: hotspot.areas,
+          targetAudience: {
+            demographics: { 'engaged-residents': true },
+            behavior: { 'proactive-attitude': true },
+            preferences: { 'informational-content': true }
+          }
+        });
+      }
+    });
+    
+    const groupedInterventions = {
+      emergency: interventions.filter(i => i.type === 'emergency'),
+      educational: interventions.filter(i => i.type === 'educational'),
+      proactive: interventions.filter(i => i.type === 'proactive'),
+      reactive: interventions.filter(i => i.type === 'reactive')
+    };
+    
+    const budgetBreakdown = interventions.reduce((acc, intervention) => {
+      acc[intervention.type] = (acc[intervention.type] || 0) + intervention.budget.estimated;
+      return acc;
+    }, {});
+    
+    res.json({
+      success: true,
+      data: {
+        interventions,
+        total: interventions.length,
+        budgetBreakdown,
+        groupedInterventions
+      },
+      message: 'Campaign interventions generated successfully'
+    });
+  } catch (error) {
+    console.error('Error generating campaign interventions:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to generate campaign interventions'
+    });
+  }
+});
+
+// Ward-specific recommendations
+app.get('/api/v1/campaigns/recommendations/:wardId', (req, res) => {
+  try {
+    const { wardId } = req.params;
+    
+    const wardHotspots = mockHotspots.filter(hotspot => 
+      hotspot.areas.includes(wardId) || hotspot.attributes?.geographic?.ward === wardId
+    );
+    
+    const interventions = [];
+    
+    if (wardHotspots.length > 0) {
+      wardHotspots.forEach(hotspot => {
+        interventions.push({
+          id: `ward-${wardId}-${hotspot.id}`,
+          type: hotspot.severity > 6 ? 'emergency' : hotspot.severity > 4 ? 'educational' : 'proactive',
+          title: `Ward ${wardId} - ${hotspot.title}`,
+          description: `${hotspot.title} intervention for Ward ${wardId}`,
+          targetWards: [wardId],
+          budget: {
+            estimated: hotspot.severity * 1000,
+            breakdown: [
+              { category: 'Campaign Development', amount: hotspot.severity * 400, percentage: 40 },
+              { category: 'Execution', amount: hotspot.severity * 300, percentage: 30 },
+              { category: 'Monitoring', amount: hotspot.severity * 300, percentage: 30 }
+            ]
+          },
+          channels: ['Email', 'Website', 'Social Media', 'SMS'],
+          expectedImpact: {
+            shortTerm: { metrics: ['Reduce complaints by 25%', 'Improve service delivery'] },
+            longTerm: { metrics: ['Increase satisfaction', 'Prevent recurrence'] },
+            kpis: ['Complaint reduction', 'Satisfaction improvement', 'Service efficiency']
+          }
+        });
+      });
+    }
+    
+    res.json({
+      success: true,
+      data: {
+        wardId,
+        interventions,
+        recommendations: {
+          immediate: interventions.filter(i => i.type === 'emergency'),
+          shortTerm: interventions.filter(i => i.type === 'educational'),
+          longTerm: interventions.filter(i => i.type === 'proactive'),
+          emerging: interventions.filter(i => i.type === 'reactive')
+        }
+      },
+      message: `Campaign recommendations for Ward ${wardId} generated successfully`
+    });
+  } catch (error) {
+    console.error('Error generating ward recommendations:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to generate ward recommendations'
+    });
+  }
+});
+
+// Campaign analytics
+app.get('/api/v1/campaigns/analytics', (req, res) => {
+  try {
+    const analytics = {
+      campaigns: {
+        total: 12,
+        active: 8,
+        completed: 4,
+        scheduled: 2
+      },
+      performance: {
+        avgROI: 2.4,
+        avgEngagement: 75.2,
+        avgSatisfaction: 8.1,
+        avgBudgetUtilization: 89.3
+      },
+      trends: {
+        channelEffectiveness: [
+          { channel: 'Email', effectiveness: 85 },
+          { channel: 'SMS', effectiveness: 92 },
+          { channel: 'Social Media', effectiveness: 78 },
+          { channel: 'Website', effectiveness: 82 },
+          { channel: 'Phone Calls', effectiveness: 95 }
+        ],
+        interventionTypes: [
+          { type: 'Emergency', count: 3, avgImpact: 9.2 },
+          { type: 'Educational', count: 5, avgImpact: 6.8 },
+          { type: 'Reactive', count: 2, avgImpact: 7.5 },
+          { type: 'Proactive', count: 2, avgImpact: 8.1 }
+        ]
+      },
+      topPerformingWards: [
+        { ward: 'Ward 1', campaignCount: 4, avgImpact: 8.5 },
+        { ward: 'Ward 3', campaignsCount: 3, avgImpact: 8.2 },
+        { ward: 'Ward 7', campaignCount: 2, avgImpact: 7.9 }
+      ]
+    };
+    
+    res.json({
+      success: true,
+      data: analytics,
+      message: 'Campaign analytics retrieved successfully'
+    });
+  } catch (error) {
+    console.error('Error retrieving campaign analytics:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to retrieve campaign analytics'
+    });
+  }
+});
+
+// Campaign insights
+app.get('/api/v1/campaigns/insights', (req, res) => {
+  try {
+    const insights = {
+      strategic: {
+        topOpportunities: [
+          {
+            ward: 'Ward 5',
+            opportunity: 'Proactive water service education',
+            impact: 'High',
+            feasibility: 'Medium',
+            expectedROI: 3.2
+          },
+          {
+            ward: 'Ward 2',
+            opportunity: 'Emergency response optimization',
+            impact: 'Very High',
+            feasibility: 'High',
+            expectedROI: 4.1
+          }
+        ],
+        emergingTrends: [
+          'Increased demand for digital self-service',
+          'Seasonal service pattern shifts',
+          'Community engagement preference for local channels'
+        ],
+        recommendations: [
+          'Focus on Ward 2 and Ward 5 for high-impact campaigns',
+          'Invest in digital self-service training programs',
+          'Develop seasonal campaign templates'
+        ]
+      },
+      tactical: {
+        channelOptimization: {
+          recommended: ['Email', 'Website'],
+          emerging: ['Mobile App', 'Push Notifications'],
+          declining: ['Printed Materials', 'Phone Calls']
+        },
+        timingInsights: {
+          bestDays: ['Tuesday', 'Wednesday'],
+          bestTimes: ['10:00 AM', '7:00 PM'],
+          avoidPeriods: ['Late Friday', 'Early Monday']
+        },
+        audienceSegments: [
+          'Tech-savvy younger residents (Age 25-40)',
+          'Service-dependent seniors (Age 65+)',
+          'Seasonal residents'
+        ]
+      }
+    };
+    
+    res.json({
+      success: true,
+      data: insights,
+      message: 'Campaign insights retrieved successfully'
+    });
+  } catch (error) {
+    console.error('Error retrieving campaign insights:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Failed to retrieve campaign insights'
+    });
+  }
+});
 
 // Start server
 app.listen(PORT, () => {
   console.log(`Simple Dashboard Server running on port ${PORT}`);
   console.log(`Health check: http://localhost:${PORT}/health`);
   console.log(`Dashboard API: http://localhost:${PORT}/api/v1/data/dashboard`);
+  console.log(`Campaign Intelligence API: http://localhost:${PORT}/api/v1/campaigns/`);
+  
+  // Initialize sample data
+  initializeSampleData();
 });

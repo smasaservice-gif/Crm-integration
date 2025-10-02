@@ -52,64 +52,42 @@ import {
 import { api } from '../../services/api';
 
 interface DashboardData {
-  // Key metrics
-  totalCalls: number;
-  closedCalls: number;
-  resolutionRate: number;
-  
-  // Performance by department
-  performanceByDepartment: Array<{
-    department: string;
-    totalCalls: number;
-    closedCalls: number;
-    resolutionRate: number;
-  }>;
-  
-  // Calls by ward
-  callsByWard: Array<{
-    ward: string;
-    totalCalls: number;
-    closedCalls: number;
-    resolutionRate: number;
-  }>;
-  
-  // Calls by type
-  callsByType: Array<{
-    type: string;
-    totalCalls: number;
-    closedCalls: number;
-    resolutionRate: number;
-  }>;
-  
-  // Top performers
-  topWards: Array<{
-    ward: string;
-    callCount: number;
-  }>;
-  topTypes: Array<{
-    type: string;
-    callCount: number;
-  }>;
-  
-  // Recent activity
-  recentActivity: Array<{
-    id: string;
-    type: string;
-    status: string;
-    ward: string;
-    createdAt: string;
-  }>;
-  
-  // Data quality metrics
-  dataQuality: {
-    totalRecords: number;
-    completeRecords: number;
-    incompleteRecords: number;
-    qualityScore: number;
-    dataSources: number;
+  kpis: {
+    totalComplaints: number;
+    slaMetPercentage: number;
+    averageResolutionTime: number;
+    openVsClosed: {
+      open: number;
+      closed: number;
+    };
   };
-  
-  // Available data sources
+  dailyTrend: Array<{
+    date: string;
+    complaints: number;
+    resolved: number;
+  }>;
+  topCategories: Array<{
+    category: string;
+    count: number;
+    percentage: number;
+  }>;
+  slaByDepartment: Array<{
+    department: string;
+    slaMet: number;
+    slaTotal: number;
+    slaPercentage: number;
+  }>;
+  channelMix: Array<{
+    channel: string;
+    count: number;
+    percentage: number;
+  }>;
+  complaintsByArea: Array<{
+    areaOfficialName: string;
+    areaPropertyName: string;
+    complaintCount: number;
+    topCategory: string;
+  }>;
   dataSources: Array<{
     id: string;
     name: string;
@@ -168,7 +146,7 @@ export const DataDashboard: React.FC = () => {
         params.append('sourceId', selectedDataSource);
       }
       
-      const response = await api.get(`/data/dashboard?${params.toString()}`);
+      const response = await api.get(`/analytics/detailed?${params.toString()}`);
       if (response.data.success) {
         setDashboardData(response.data.data);
       }
@@ -223,7 +201,7 @@ export const DataDashboard: React.FC = () => {
   }
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box sx={{ p: 0, width: '100%', maxWidth: 'none' }}>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
         <Typography variant="h4">
           Data Dashboard
@@ -264,18 +242,18 @@ export const DataDashboard: React.FC = () => {
       </Box>
 
       {/* Key Metrics Cards */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
+      <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid item xs={12} sm={6} md={3}>
-          <Card>
+          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center' }}>
                 <Phone sx={{ fontSize: 40, color: 'primary.main', mr: 2 }} />
                 <Box>
-                  <Typography variant="h4" color="primary">
-                    {dashboardData.totalCalls.toLocaleString()}
+                  <Typography variant="h4" color="primary" sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700 }}>
+                    {dashboardData.kpis?.totalComplaints?.toLocaleString() || '0'}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Total Calls
+                    Total Complaints
                   </Typography>
                 </Box>
               </Box>
@@ -283,16 +261,16 @@ export const DataDashboard: React.FC = () => {
           </Card>
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
-          <Card>
+          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center' }}>
                 <CheckCircle sx={{ fontSize: 40, color: 'success.main', mr: 2 }} />
                 <Box>
-                  <Typography variant="h4" color="success.main">
-                    {dashboardData.closedCalls.toLocaleString()}
+                  <Typography variant="h4" color="success.main" sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700 }}>
+                    {dashboardData.kpis?.slaMetPercentage?.toFixed(1) || '0.0'}%
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Closed Calls
+                    SLA Met
                   </Typography>
                 </Box>
               </Box>
@@ -300,16 +278,16 @@ export const DataDashboard: React.FC = () => {
           </Card>
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
-          <Card>
+          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center' }}>
                 <TrendingUp sx={{ fontSize: 40, color: 'info.main', mr: 2 }} />
                 <Box>
-                  <Typography variant="h4" color="info.main">
-                    {dashboardData.resolutionRate.toFixed(1)}%
+                  <Typography variant="h4" color="info.main" sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700 }}>
+                    {dashboardData.kpis?.averageResolutionTime?.toFixed(1) || '0.0'}h
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Resolution Rate
+                    Avg Resolution Time
                   </Typography>
                 </Box>
               </Box>
@@ -317,16 +295,16 @@ export const DataDashboard: React.FC = () => {
           </Card>
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
-          <Card>
+          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
               <Box sx={{ display: 'flex', alignItems: 'center' }}>
                 <Storage sx={{ fontSize: 40, color: 'warning.main', mr: 2 }} />
                 <Box>
-                  <Typography variant="h4" color="warning.main">
-                    {dashboardData.dataQuality.dataSources}
+                  <Typography variant="h4" color="warning.main" sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700 }}>
+                    {dashboardData.kpis?.openVsClosed?.open || '0'}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    Data Sources
+                    Open Complaints
                   </Typography>
                 </Box>
               </Box>
@@ -336,83 +314,101 @@ export const DataDashboard: React.FC = () => {
       </Grid>
 
       {/* Performance Charts */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
+      <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid item xs={12} md={6}>
-          <Card>
+          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Calls by Ward
+              <Typography variant="h6" gutterBottom sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 600 }}>
+                Top Categories
               </Typography>
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={dashboardData.callsByWard.slice(0, 10)}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="ward" />
-                  <YAxis />
-                  <RechartsTooltip />
-                  <Bar dataKey="totalCalls" fill="#8884d8" />
+                <BarChart data={dashboardData.topCategories?.slice(0, 8) || []} layout="horizontal">
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                  <XAxis type="number" tick={{ fontSize: 12 }} stroke="#666" />
+                  <YAxis 
+                    type="category" 
+                    dataKey="category" 
+                    tick={{ fontSize: 12 }} 
+                    stroke="#666"
+                    width={100}
+                  />
+                  <RechartsTooltip 
+                    contentStyle={{ 
+                      backgroundColor: 'white', 
+                      border: '1px solid #e0e0e0',
+                      borderRadius: '8px',
+                      boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                    }}
+                  />
+                  <Bar dataKey="count" fill="#2563eb" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
         </Grid>
         <Grid item xs={12} md={6}>
-          <Card>
+          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Calls by Type
+              <Typography variant="h6" gutterBottom sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 600 }}>
+                Channel Mix
               </Typography>
               <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    data={dashboardData.callsByType}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    label={({ type, percent }) => `${type} ${(percent * 100).toFixed(0)}%`}
-                    outerRadius={80}
-                    fill="#8884d8"
-                    dataKey="totalCalls"
-                  >
-                    {dashboardData.callsByType.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <RechartsTooltip />
-                </PieChart>
+                <BarChart data={dashboardData.channelMix || []}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                  <XAxis 
+                    dataKey="channel" 
+                    tick={{ fontSize: 12 }}
+                    stroke="#666"
+                  />
+                  <YAxis 
+                    tick={{ fontSize: 12 }}
+                    stroke="#666"
+                  />
+                  <RechartsTooltip 
+                    formatter={(value: any) => [value.toLocaleString(), 'Complaints']}
+                    contentStyle={{ 
+                      backgroundColor: 'white', 
+                      border: '1px solid #e0e0e0',
+                      borderRadius: '8px',
+                      boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                    }}
+                  />
+                  <Bar dataKey="count" fill="#7c3aed" radius={[4, 4, 0, 0]} />
+                </BarChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
         </Grid>
       </Grid>
 
-      {/* Performance by Department */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
+      {/* SLA Performance by Department */}
+      <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid item xs={12}>
-          <Card>
+          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Performance by Department
+              <Typography variant="h6" gutterBottom sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 600 }}>
+                SLA Performance by Department
               </Typography>
-              <TableContainer component={Paper}>
+              <TableContainer component={Paper} sx={{ borderRadius: 2 }}>
                 <Table>
                   <TableHead>
-                    <TableRow>
-                      <TableCell>Department</TableCell>
-                      <TableCell align="right">Total Calls</TableCell>
-                      <TableCell align="right">Closed Calls</TableCell>
-                      <TableCell align="right">Resolution Rate</TableCell>
+                    <TableRow sx={{ backgroundColor: '#f8fafc' }}>
+                      <TableCell sx={{ fontWeight: 600 }}>Department</TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 600 }}>SLA Met</TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 600 }}>Total</TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 600 }}>SLA %</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {dashboardData.performanceByDepartment.map((dept) => (
+                    {(dashboardData.slaByDepartment || []).map((dept) => (
                       <TableRow key={dept.department}>
-                        <TableCell>{dept.department}</TableCell>
-                        <TableCell align="right">{dept.totalCalls}</TableCell>
-                        <TableCell align="right">{dept.closedCalls}</TableCell>
+                        <TableCell sx={{ fontWeight: 500 }}>{dept.department}</TableCell>
+                        <TableCell align="right">{dept.slaMet}</TableCell>
+                        <TableCell align="right">{dept.slaTotal}</TableCell>
                         <TableCell align="right">
                           <Chip 
-                            label={`${dept.resolutionRate.toFixed(1)}%`}
-                            color={dept.resolutionRate >= 80 ? 'success' : dept.resolutionRate >= 60 ? 'warning' : 'error'}
+                            label={`${dept.slaPercentage.toFixed(1)}%`}
+                            color={dept.slaPercentage >= 80 ? 'success' : dept.slaPercentage >= 60 ? 'warning' : 'error'}
                             size="small"
                           />
                         </TableCell>
@@ -426,114 +422,82 @@ export const DataDashboard: React.FC = () => {
         </Grid>
       </Grid>
 
-      {/* Data Quality */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        <Grid item xs={12} md={6}>
-          <Card>
+      {/* Complaints by Area */}
+      <Grid container spacing={2} sx={{ mb: 3 }}>
+        <Grid item xs={12}>
+          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Data Quality Metrics
+              <Typography variant="h6" gutterBottom sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 600 }}>
+                Complaints by Area
               </Typography>
-              <Box sx={{ mb: 2 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography variant="body2">Overall Quality Score</Typography>
-                  <Typography variant="body2">{dashboardData.dataQuality.qualityScore}%</Typography>
-                </Box>
-                <LinearProgress
-                  variant="determinate"
-                  value={dashboardData.dataQuality.qualityScore}
-                  sx={{ mb: 2 }}
-                />
-              </Box>
-              <Box sx={{ mb: 2 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography variant="body2">Complete Records</Typography>
-                  <Typography variant="body2">{dashboardData.dataQuality.completeRecords}</Typography>
-                </Box>
-                <LinearProgress
-                  variant="determinate"
-                  value={(dashboardData.dataQuality.completeRecords / dashboardData.dataQuality.totalRecords) * 100}
-                  sx={{ mb: 2 }}
-                />
-              </Box>
-              <Box sx={{ mb: 2 }}>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 1 }}>
-                  <Typography variant="body2">Total Records</Typography>
-                  <Typography variant="body2">{dashboardData.dataQuality.totalRecords}</Typography>
-                </Box>
-              </Box>
-            </CardContent>
-          </Card>
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Recent Activity
-              </Typography>
-              <List>
-                {dashboardData.recentActivity.map((activity, index) => (
-                  <ListItem key={activity.id} divider={index < dashboardData.recentActivity.length - 1}>
-                    <ListItemIcon>
-                      {activity.status === 'closed' || activity.status === 'resolved' ? (
-                        <CheckCircle color="success" />
-                      ) : (
-                        <Error color="warning" />
-                      )}
-                    </ListItemIcon>
-                    <ListItemText
-                      primary={`${activity.type} - ${activity.ward}`}
-                      secondary={
-                        <Box>
-                          <Typography variant="body2" component="span">
-                            Status: {activity.status}
+              <TableContainer component={Paper} sx={{ borderRadius: 2 }}>
+                <Table>
+                  <TableHead>
+                    <TableRow sx={{ backgroundColor: '#f8fafc' }}>
+                      <TableCell sx={{ fontWeight: 600 }}>Area Official Name</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>Area Property Name</TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 600 }}>Complaint Count</TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 600 }}>Top Category</TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 600 }}>Status</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {(dashboardData.complaintsByArea || []).map((area, index) => (
+                      <TableRow key={`${area.areaOfficialName}-${area.areaPropertyName}`}>
+                        <TableCell sx={{ fontWeight: 500 }}>{area.areaOfficialName}</TableCell>
+                        <TableCell>{area.areaPropertyName}</TableCell>
+                        <TableCell align="right">
+                          <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                            {area.complaintCount.toLocaleString()}
                           </Typography>
-                          <Box sx={{ mt: 0.5 }}>
-                            <Chip
-                              label={activity.status}
-                              size="small"
-                              color={activity.status === 'closed' || activity.status === 'resolved' ? 'success' : 'warning'}
-                            />
-                            <Chip
-                              label={new Date(activity.createdAt).toLocaleDateString()}
-                              size="small"
-                              variant="outlined"
-                              sx={{ ml: 1 }}
-                            />
-                          </Box>
-                        </Box>
-                      }
-                    />
-                  </ListItem>
-                ))}
-              </List>
+                        </TableCell>
+                        <TableCell align="center">
+                          <Chip
+                            label={area.topCategory}
+                            size="small"
+                            variant="outlined"
+                            color="primary"
+                          />
+                        </TableCell>
+                        <TableCell align="center">
+                          <Chip
+                            label={area.complaintCount > 50 ? 'High' : area.complaintCount > 20 ? 'Medium' : 'Low'}
+                            color={area.complaintCount > 50 ? 'error' : area.complaintCount > 20 ? 'warning' : 'success'}
+                            size="small"
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
             </CardContent>
           </Card>
         </Grid>
       </Grid>
 
       {/* Data Sources Table */}
-      <Card>
+      <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
         <CardContent>
-          <Typography variant="h6" gutterBottom>
+          <Typography variant="h6" gutterBottom sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 600 }}>
             All Data Sources
           </Typography>
-          <TableContainer component={Paper} variant="outlined">
+          <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2 }}>
             <Table>
               <TableHead>
-                <TableRow>
-                  <TableCell>Name</TableCell>
-                  <TableCell>Type</TableCell>
-                  <TableCell>Records</TableCell>
-                  <TableCell>Status</TableCell>
-                  <TableCell>Uploaded</TableCell>
-                  <TableCell>Actions</TableCell>
+                <TableRow sx={{ backgroundColor: '#f8fafc' }}>
+                  <TableCell sx={{ fontWeight: 600 }}>Name</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>Type</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>Records</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>Uploaded</TableCell>
+                  <TableCell sx={{ fontWeight: 600 }}>Actions</TableCell>
                 </TableRow>
               </TableHead>
               <TableBody>
-                {dashboardData.dataSources.map((source) => (
+                {(dashboardData.dataSources || []).map((source) => (
                   <TableRow key={source.id}>
-                    <TableCell>{source.name}</TableCell>
+                    <TableCell sx={{ fontWeight: 500 }}>{source.name}</TableCell>
                     <TableCell>
                       <Chip label={source.type.toUpperCase()} size="small" />
                     </TableCell>

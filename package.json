@@ -45,6 +45,7 @@
     "url": "https://github.com/your-org/crm-data-integration-platform.git"
   },
   "dependencies": {
-    "recharts": "^3.2.1"
+    "recharts": "^3.2.1",
+    "xlsx": "^0.18.5"
   }
 }

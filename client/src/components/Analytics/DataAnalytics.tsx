@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   Box,
   Grid,
@@ -19,7 +19,12 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Paper
+  Paper,
+  TextField,
+  InputAdornment,
+  Stack,
+  Tabs,
+  Tab
 } from '@mui/material';
 import {
   TrendingUp,
@@ -27,7 +32,10 @@ import {
   Refresh,
   Warning,
   CheckCircle,
-  Schedule
+  Schedule,
+  Search,
+  FilterList,
+  Clear
 } from '@mui/icons-material';
 import {
   BarChart,
@@ -41,46 +49,65 @@ import {
   Line,
   PieChart,
   Pie,
-  Cell
+  Cell,
+  Area,
+  AreaChart
 } from 'recharts';
 import { api } from '../../services/api';
+import HotspotAnalysis from './HotspotAnalysis';
+import WardMap from './WardMap';
+import ComprehensiveAnalytics from './ComprehensiveAnalytics';
+import CampaignIntelligence from '../Campaigns/CampaignIntelligence';
 
 interface AnalyticsData {
-  complaints: {
-    monthlyCount: Array<{
-      month: string;
-      count: number;
-      previousMonthCount: number;
-      percentageChange: number;
-    }>;
+  // KPI Metrics
+  kpis: {
     totalComplaints: number;
-    currentMonthComplaints: number;
-    previousMonthComplaints: number;
-    percentageChange: number;
-  };
-  departmentResolution: Array<{
-    department: string;
-    totalLogged: number;
-    totalResolved: number;
+    slaMetPercentage: number;
     averageResolutionTime: number;
-    resolutionRate: number;
+    openVsClosed: {
+      open: number;
+      closed: number;
+    };
+  };
+  // Trend Data
+  dailyTrend: Array<{
+    date: string;
+    complaints: number;
+    resolved: number;
   }>;
-  complaintsByCategory: Array<{
+  // Category Analysis
+  topCategories: Array<{
     category: string;
     count: number;
     percentage: number;
   }>;
-  complaintsByWard: Array<{
-    ward: string;
+  // Department SLA Performance
+  slaByDepartment: Array<{
+    department: string;
+    slaMet: number;
+    slaTotal: number;
+    slaPercentage: number;
+  }>;
+  // Channel Analysis
+  channelMix: Array<{
+    channel: string;
     count: number;
     percentage: number;
   }>;
-  resolutionByDepartment: Array<{
-    department: string;
-    logged: number;
-    closed: number;
-    resolutionRate: number;
-    averageTime: number;
+  // Area/Ward Analysis
+  complaintsByArea: Array<{
+    areaOfficialName: string;
+    areaPropertyName: string;
+    complaintCount: number;
+    topCategory: string;
+  }>;
+  // Monthly comparison
+  monthlyComparison: Array<{
+    month: string;
+    count: number;
+    previousMonthCount: number;
+    percentageChange: number;
   }>;
 }
 
@@ -92,6 +119,11 @@ export const DataAnalytics: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [period, setPeriod] = useState('12m');
   const [selectedDataSource, setSelectedDataSource] = useState<string>('all');
+  const [selectedArea, setSelectedArea] = useState<string | null>(null);
+  const [selectedDepartment, setSelectedDepartment] = useState<string>('all');
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [selectedChannel, setSelectedChannel] = useState<string>('all');
+  const [searchTerm, setSearchTerm] = useState('');
   const [dataSources, setDataSources] = useState<Array<{
     id: string;
     name: string;
@@ -105,6 +137,7 @@ export const DataAnalytics: React.FC = () => {
       email: string;
     };
   }>>([]);
+  const [activeTab, setActiveTab] = useState(0);
 
   const fetchDataSources = async () => {
     try {
@@ -126,6 +159,11 @@ export const DataAnalytics: React.FC = () => {
       if (selectedDataSource && selectedDataSource !== 'all') {
         params.append('sourceId', selectedDataSource);
       }
+      if (selectedArea) params.append('area', selectedArea);
+      if (selectedDepartment && selectedDepartment !== 'all') params.append('department', selectedDepartment);
+      if (selectedCategory && selectedCategory !== 'all') params.append('category', selectedCategory);
+      if (selectedChannel && selectedChannel !== 'all') params.append('channel', selectedChannel);
+      if (searchTerm) params.append('search', searchTerm);
       
       const response = await api.get(`/analytics/detailed?${params.toString()}`);
       if (response.data.success) {
@@ -145,7 +183,17 @@ export const DataAnalytics: React.FC = () => {
   useEffect(() => {
     fetchAnalyticsData();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [period, selectedDataSource]);
+  }, [period, selectedDataSource, selectedArea, selectedDepartment, selectedCategory, selectedChannel, searchTerm]);
+
+  const clearFilters = () => {
+    setSelectedArea(null);
+    setSelectedDepartment('all');
+    setSelectedCategory('all');
+    setSelectedChannel('all');
+    setSearchTerm('');
+  };
+
+  const hasActiveFilters = selectedArea || selectedDepartment !== 'all' || selectedCategory !== 'all' || selectedChannel !== 'all' || searchTerm;
 
   if (loading) {
     return (
@@ -200,11 +248,20 @@ export const DataAnalytics: React.FC = () => {
   };
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box sx={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column' }}>
       {/* Header */}
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-        <Typography variant="h4">
-          Data Analytics
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2, flexShrink: 0 }}>
+        <Typography 
+          variant="h4" 
+          sx={{ 
+            color: 'primary.main',
+            fontWeight: 600, // Semi-bold per SMAAS guide
+            letterSpacing: '-0.02em', // tracking-tight
+            lineHeight: 1.25, // leading-snug
+            fontFamily: '"Inter", ui-sans-serif, system-ui',
+          }}
+        >
+          Complaint Analytics
         </Typography>
         <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
           <FormControl size="small" sx={{ minWidth: 200 }}>
@@ -241,166 +298,368 @@ export const DataAnalytics: React.FC = () => {
         </Box>
       </Box>
 
-      {/* Complaints Overview */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
-        <Grid item xs={12} md={4}>
-          <Card>
+      {/* Global Filters */}
+      <Card sx={{ mb: 3, borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
+        <CardContent>
+          <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+            <FilterList />
+            Filters
+            {hasActiveFilters && (
+              <Chip
+                label="Clear All"
+                onClick={clearFilters}
+                onDelete={clearFilters}
+                color="primary"
+                variant="outlined"
+                size="small"
+                icon={<Clear />}
+              />
+            )}
+          </Typography>
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6} md={3}>
+              <TextField
+                fullWidth
+                size="small"
+                label="Search Areas"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <Search />
+                    </InputAdornment>
+                  ),
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6} md={3}>
+              <FormControl fullWidth size="small">
+                <InputLabel>Department</InputLabel>
+                <Select
+                  value={selectedDepartment}
+                  label="Department"
+                  onChange={(e) => setSelectedDepartment(e.target.value)}
+                >
+                  <MenuItem value="all">All Departments</MenuItem>
+                  {(analyticsData?.slaByDepartment || []).map((dept) => (
+                    <MenuItem key={dept.department} value={dept.department}>
+                      {dept.department}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Grid>
+            <Grid item xs={12} sm={6} md={3}>
+              <FormControl fullWidth size="small">
+                <InputLabel>Category</InputLabel>
+                <Select
+                  value={selectedCategory}
+                  label="Category"
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                >
+                  <MenuItem value="all">All Categories</MenuItem>
+                  {(analyticsData?.topCategories || []).map((cat) => (
+                    <MenuItem key={cat.category} value={cat.category}>
+                      {cat.category}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Grid>
+            <Grid item xs={12} sm={6} md={3}>
+              <FormControl fullWidth size="small">
+                <InputLabel>Channel</InputLabel>
+                <Select
+                  value={selectedChannel}
+                  label="Channel"
+                  onChange={(e) => setSelectedChannel(e.target.value)}
+                >
+                  <MenuItem value="all">All Channels</MenuItem>
+                  {(analyticsData?.channelMix || []).map((channel) => (
+                    <MenuItem key={channel.channel} value={channel.channel}>
+                      {channel.channel}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            </Grid>
+          </Grid>
+        </CardContent>
+      </Card>
+
+      {/* Tabs Navigation */}
+      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 2, flexShrink: 0 }}>
+        <Tabs value={activeTab} onChange={(_, value) => setActiveTab(value)}>
+          <Tab label="Overview" />
+          <Tab label="Comprehensive Analytics" />
+          <Tab label="Campaign Intelligence" />
+          <Tab label="Hotspot Analysis" />
+          <Tab label="Ward Map" />
+          <Tab label="Performance Trends" />
+        </Tabs>
+      </Box>
+
+      {/* Tab Content */}
+      {activeTab === 1 && (
+        <ComprehensiveAnalytics />
+      )}
+
+      {activeTab === 2 && (
+        <CampaignIntelligence />
+      )}
+
+      {activeTab === 3 && (
+        <HotspotAnalysis />
+      )}
+
+      {activeTab === 4 && (
+        <WardMap />
+      )}
+
+      {activeTab === 5 && (
+        <Box sx={{ p: 3 }}>
+          <Typography variant="h6" gutterBottom>
+            Performance Trends
+          </Typography>
+          <Typography color="text.secondary">
+            Performance trend analysis and forecasting will be available in future versions.
+          </Typography>
+        </Box>
+      )}
+
+      {activeTab === 0 && (
+        <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+          {/* KPI Tiles */}
+      <Grid container spacing={2} sx={{ mb: 2, flexShrink: 0 }}>
+        <Grid item xs={12} sm={6} md={3}>
+          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
-              <Typography variant="h6" gutterBottom>
+              <Typography variant="h6" gutterBottom sx={{ color: 'text.secondary', fontSize: '14px' }}>
                 Total Complaints
               </Typography>
-              <Typography variant="h3" color="primary">
-                {analyticsData.complaints.totalComplaints.toLocaleString()}
+              <Typography variant="h3" color="primary" sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700 }}>
+                {analyticsData.kpis?.totalComplaints?.toLocaleString() || '0'}
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                {selectedArea ? `in ${selectedArea}` : 'across all areas'}
+              </Typography>
+            </CardContent>
+          </Card>
+        </Grid>
+        <Grid item xs={12} sm={6} md={3}>
+          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
+            <CardContent>
+              <Typography variant="h6" gutterBottom sx={{ color: 'text.secondary', fontSize: '14px' }}>
+                SLA % Met
+              </Typography>
+              <Typography variant="h3" color="success.main" sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700 }}>
+                {analyticsData.kpis?.slaMetPercentage?.toFixed(1) || '0.0'}%
               </Typography>
               <Box sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
-                {getTrendIcon(analyticsData.complaints.percentageChange)}
-                <Chip
-                  label={formatPercentage(analyticsData.complaints.percentageChange)}
-                  color={getTrendColor(analyticsData.complaints.percentageChange)}
-                  size="small"
-                  sx={{ ml: 1 }}
-                />
-                <Typography variant="body2" color="text.secondary" sx={{ ml: 1 }}>
-                  vs previous month
+                <CheckCircle color="success" fontSize="small" />
+                <Typography variant="body2" color="text.secondary" sx={{ ml: 0.5 }}>
+                  On-time resolution
                 </Typography>
               </Box>
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} md={4}>
-          <Card>
+        <Grid item xs={12} sm={6} md={3}>
+          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Current Month
+              <Typography variant="h6" gutterBottom sx={{ color: 'text.secondary', fontSize: '14px' }}>
+                Avg Resolution Time
               </Typography>
-              <Typography variant="h3" color="primary">
-                {analyticsData.complaints.currentMonthComplaints.toLocaleString()}
+              <Typography variant="h3" color="warning.main" sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700 }}>
+                {analyticsData.kpis?.averageResolutionTime?.toFixed(1) || '0.0'}h
               </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-              </Typography>
+              <Box sx={{ display: 'flex', alignItems: 'center', mt: 1 }}>
+                <Schedule color="warning" fontSize="small" />
+                <Typography variant="body2" color="text.secondary" sx={{ ml: 0.5 }}>
+                  Average hours
+                </Typography>
+              </Box>
             </CardContent>
           </Card>
         </Grid>
-        <Grid item xs={12} md={4}>
-          <Card>
+        <Grid item xs={12} sm={6} md={3}>
+          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Previous Month
+              <Typography variant="h6" gutterBottom sx={{ color: 'text.secondary', fontSize: '14px' }}>
+                Open vs Closed
               </Typography>
-              <Typography variant="h3" color="primary">
-                {analyticsData.complaints.previousMonthComplaints.toLocaleString()}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
-              </Typography>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Box>
+                  <Typography variant="h4" color="error.main" sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700 }}>
+                    {analyticsData.kpis?.openVsClosed?.open || '0'}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">Open</Typography>
+                </Box>
+                <Box>
+                  <Typography variant="h4" color="success.main" sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 700 }}>
+                    {analyticsData.kpis?.openVsClosed?.closed || '0'}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">Closed</Typography>
+                </Box>
+              </Box>
             </CardContent>
           </Card>
         </Grid>
       </Grid>
 
-      {/* Monthly Complaints Trend */}
-      <Grid container spacing={3} sx={{ mb: 3 }}>
+      {/* Main Charts Section */}
+      <Grid container spacing={2} sx={{ mb: 2, flex: 1 }}>
+        {/* Daily Trend Chart */}
         <Grid item xs={12} lg={8}>
-          <Card>
+          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Complaints Trend (Monthly)
+              <Typography variant="h6" gutterBottom sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 600 }}>
+                Daily Complaints Trend
               </Typography>
               <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={analyticsData.complaints.monthlyCount}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="month" />
-                  <YAxis />
+                <AreaChart data={analyticsData.dailyTrend || []}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                  <XAxis 
+                    dataKey="date" 
+                    tick={{ fontSize: 12 }}
+                    stroke="#666"
+                  />
+                  <YAxis 
+                    tick={{ fontSize: 12 }}
+                    stroke="#666"
+                  />
                   <RechartsTooltip 
-                    formatter={(value: any, name: string) => [
-                      value.toLocaleString(), 
-                      name === 'count' ? 'Complaints' : 'Previous Month'
-                    ]}
+                    contentStyle={{ 
+                      backgroundColor: 'white', 
+                      border: '1px solid #e0e0e0',
+                      borderRadius: '8px',
+                      boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                    }}
                   />
-                  <Line 
+                  <Area 
                     type="monotone" 
-                    dataKey="count" 
-                    stroke="#8884d8" 
-                    strokeWidth={2}
-                    name="Current Month"
+                    dataKey="complaints" 
+                    stackId="1"
+                    stroke="#2563eb" 
+                    fill="#2563eb"
+                    fillOpacity={0.6}
                   />
-                  <Line 
+                  <Area 
                     type="monotone" 
-                    dataKey="previousMonthCount" 
-                    stroke="#82ca9d" 
-                    strokeWidth={2}
-                    strokeDasharray="5 5"
-                    name="Previous Month"
+                    dataKey="resolved" 
+                    stackId="1"
+                    stroke="#16a34a" 
+                    fill="#16a34a"
+                    fillOpacity={0.6}
                   />
-                </LineChart>
+                </AreaChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
         </Grid>
+
+        {/* Top Categories */}
         <Grid item xs={12} lg={4}>
-          <Card>
+          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Complaints by Category
+              <Typography variant="h6" gutterBottom sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 600 }}>
+                Top Categories
               </Typography>
               <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    data={analyticsData.complaintsByCategory}
-                    cx="50%"
-                    cy="50%"
-                    labelLine={false}
-                    label={({ category, percentage }) => `${category} (${percentage.toFixed(1)}%)`}
-                    outerRadius={80}
-                    fill="#8884d8"
-                    dataKey="count"
-                  >
-                    {analyticsData.complaintsByCategory.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <RechartsTooltip />
-                </PieChart>
+                <BarChart data={analyticsData.topCategories?.slice(0, 8) || []} layout="horizontal">
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                  <XAxis type="number" tick={{ fontSize: 12 }} stroke="#666" />
+                  <YAxis 
+                    type="category" 
+                    dataKey="category" 
+                    tick={{ fontSize: 12 }} 
+                    stroke="#666"
+                    width={100}
+                  />
+                  <RechartsTooltip 
+                    contentStyle={{ 
+                      backgroundColor: 'white', 
+                      border: '1px solid #e0e0e0',
+                      borderRadius: '8px',
+                      boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                    }}
+                  />
+                  <Bar dataKey="count" fill="#2563eb" radius={[0, 4, 4, 0]} />
+                </BarChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
         </Grid>
       </Grid>
 
-      {/* Complaints by Ward and Department Resolution */}
+      {/* SLA Performance and Channel Analysis */}
       <Grid container spacing={3} sx={{ mb: 3 }}>
         <Grid item xs={12} lg={6}>
-          <Card>
+          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Complaints by Ward
+              <Typography variant="h6" gutterBottom sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 600 }}>
+                SLA by Department
               </Typography>
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={analyticsData.complaintsByWard}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="ward" />
-                  <YAxis />
-                  <RechartsTooltip formatter={(value: any) => [value.toLocaleString(), 'Complaints']} />
-                  <Bar dataKey="count" fill="#8884d8" />
+                <BarChart data={analyticsData.slaByDepartment || []}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                  <XAxis 
+                    dataKey="department" 
+                    tick={{ fontSize: 12 }}
+                    stroke="#666"
+                    angle={-45}
+                    textAnchor="end"
+                    height={80}
+                  />
+                  <YAxis 
+                    tick={{ fontSize: 12 }}
+                    stroke="#666"
+                    domain={[0, 100]}
+                  />
+                  <RechartsTooltip 
+                    formatter={(value: any) => [`${value.toFixed(1)}%`, 'SLA Met']}
+                    contentStyle={{ 
+                      backgroundColor: 'white', 
+                      border: '1px solid #e0e0e0',
+                      borderRadius: '8px',
+                      boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                    }}
+                  />
+                  <Bar dataKey="slaPercentage" fill="#16a34a" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
           </Card>
         </Grid>
         <Grid item xs={12} lg={6}>
-          <Card>
+          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Resolution Rate by Department
+              <Typography variant="h6" gutterBottom sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 600 }}>
+                Channel Mix
               </Typography>
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={analyticsData.resolutionByDepartment}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="department" />
-                  <YAxis />
-                  <RechartsTooltip formatter={(value: any) => [`${value.toFixed(1)}%`, 'Resolution Rate']} />
-                  <Bar dataKey="resolutionRate" fill="#00C49F" />
+                <BarChart data={analyticsData.channelMix || []}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+                  <XAxis 
+                    dataKey="channel" 
+                    tick={{ fontSize: 12 }}
+                    stroke="#666"
+                  />
+                  <YAxis 
+                    tick={{ fontSize: 12 }}
+                    stroke="#666"
+                  />
+                  <RechartsTooltip 
+                    formatter={(value: any) => [value.toLocaleString(), 'Complaints']}
+                    contentStyle={{ 
+                      backgroundColor: 'white', 
+                      border: '1px solid #e0e0e0',
+                      borderRadius: '8px',
+                      boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                    }}
+                  />
+                  <Bar dataKey="count" fill="#7c3aed" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -408,59 +667,59 @@ export const DataAnalytics: React.FC = () => {
         </Grid>
       </Grid>
 
-      {/* Department Performance Table */}
-      <Grid container spacing={3}>
+      {/* Area Analysis Table */}
+      <Grid container spacing={2}>
         <Grid item xs={12}>
-          <Card>
+          <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
-              <Typography variant="h6" gutterBottom>
-                Department Performance Analysis
+              <Typography variant="h6" gutterBottom sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 600 }}>
+                Complaints by Area
               </Typography>
-              <TableContainer component={Paper} variant="outlined">
+              <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: 2 }}>
                 <Table>
                   <TableHead>
-                    <TableRow>
-                      <TableCell>Department</TableCell>
-                      <TableCell align="right">Total Logged</TableCell>
-                      <TableCell align="right">Total Resolved</TableCell>
-                      <TableCell align="right">Resolution Rate</TableCell>
-                      <TableCell align="right">Avg. Resolution Time</TableCell>
-                      <TableCell align="center">Status</TableCell>
+                    <TableRow sx={{ backgroundColor: '#f8fafc' }}>
+                      <TableCell sx={{ fontWeight: 600 }}>Area Official Name</TableCell>
+                      <TableCell sx={{ fontWeight: 600 }}>Area Property Name</TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 600 }}>Complaint Count</TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 600 }}>Top Category</TableCell>
+                      <TableCell align="center" sx={{ fontWeight: 600 }}>Status</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {analyticsData.departmentResolution.map((dept) => (
-                      <TableRow key={dept.department}>
-                        <TableCell component="th" scope="row">
-                          {dept.department}
+                    {(analyticsData.complaintsByArea || []).map((area, index) => (
+                      <TableRow 
+                        key={`${area.areaOfficialName}-${area.areaPropertyName}`}
+                        hover
+                        onClick={() => setSelectedArea(selectedArea === area.areaOfficialName ? null : area.areaOfficialName)}
+                        sx={{ 
+                          cursor: 'pointer',
+                          backgroundColor: selectedArea === area.areaOfficialName ? '#f0f9ff' : 'inherit'
+                        }}
+                      >
+                        <TableCell component="th" scope="row" sx={{ fontWeight: 500 }}>
+                          {area.areaOfficialName}
+                        </TableCell>
+                        <TableCell>
+                          {area.areaPropertyName}
                         </TableCell>
                         <TableCell align="right">
-                          {dept.totalLogged.toLocaleString()}
-                        </TableCell>
-                        <TableCell align="right">
-                          {dept.totalResolved.toLocaleString()}
-                        </TableCell>
-                        <TableCell align="right">
-                          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
-                            <Typography variant="body2" sx={{ mr: 1 }}>
-                              {dept.resolutionRate.toFixed(1)}%
-                            </Typography>
-                            {dept.resolutionRate >= 80 ? (
-                              <CheckCircle color="success" fontSize="small" />
-                            ) : dept.resolutionRate >= 60 ? (
-                              <Schedule color="warning" fontSize="small" />
-                            ) : (
-                              <Warning color="error" fontSize="small" />
-                            )}
-                          </Box>
-                        </TableCell>
-                        <TableCell align="right">
-                          {dept.averageResolutionTime.toFixed(1)} days
+                          <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                            {area.complaintCount.toLocaleString()}
+                          </Typography>
                         </TableCell>
                         <TableCell align="center">
                           <Chip
-                            label={dept.resolutionRate >= 80 ? 'Excellent' : dept.resolutionRate >= 60 ? 'Good' : 'Needs Improvement'}
-                            color={dept.resolutionRate >= 80 ? 'success' : dept.resolutionRate >= 60 ? 'warning' : 'error'}
+                            label={area.topCategory}
+                            size="small"
+                            variant="outlined"
+                            color="primary"
+                          />
+                        </TableCell>
+                        <TableCell align="center">
+                          <Chip
+                            label={area.complaintCount > 50 ? 'High' : area.complaintCount > 20 ? 'Medium' : 'Low'}
+                            color={area.complaintCount > 50 ? 'error' : area.complaintCount > 20 ? 'warning' : 'success'}
                             size="small"
                           />
                         </TableCell>
@@ -473,6 +732,9 @@ export const DataAnalytics: React.FC = () => {
           </Card>
         </Grid>
       </Grid>
+        </Box>
+      )}
+
     </Box>
   );
 };

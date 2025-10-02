@@ -13,6 +13,7 @@ import DataSources from './pages/Data/DataSources';
 import DataUpload from './pages/Data/DataUpload';
 import Campaigns from './pages/Campaigns/Campaigns';
 import CampaignDetails from './pages/Campaigns/CampaignDetails';
+import CampaignIntelligence from './pages/Campaigns/CampaignIntelligence';
 import SocialMedia from './pages/SocialMedia/SocialMedia';
 import Analytics from './pages/Analytics/Analytics';
 import Integrations from './pages/Integrations/Integrations';
@@ -96,6 +97,15 @@ const App: React.FC = () => {
         element={
           <ProtectedRoute>
             <Campaigns />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/campaigns/intelligence"
+        element={
+          <ProtectedRoute>
+            <CampaignIntelligence />
           </ProtectedRoute>
         }
       />

@@ -49,13 +49,8 @@ interface UploadedFile {
   name: string;
   type: string;
   recordCount: number;
-  status: string;
   uploadedAt: string;
-  uploadedBy: {
-    firstName: string;
-    lastName: string;
-    email: string;
-  };
+  description?: string;
 }
 
 interface ProcessingResult {
@@ -203,7 +198,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   }, []);
 
   return (
-    <Box sx={{ p: 3 }}>
+    <Box sx={{ p: 0, width: '100%', maxWidth: 'none' }}>
       <Typography variant="h4" gutterBottom>
         Data Upload
       </Typography>
@@ -346,25 +341,21 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                     }
                   >
                     <ListItemIcon>
-                      {file.status === 'active' ? (
-                        <CheckCircle color="success" />
-                      ) : (
-                        <Error color="error" />
-                      )}
+                      <CheckCircle color="success" />
                     </ListItemIcon>
                     <ListItemText
                       primary={file.name}
                       secondary={
                         <Box>
                           <Typography variant="body2" component="span">
-                            {file.type.toUpperCase()} • {file.recordCount} records • 
-                            Uploaded by {file.uploadedBy.firstName} {file.uploadedBy.lastName}
+                            {file.type?.toUpperCase() || 'FILE'} • {file.recordCount} records • 
+                            Uploaded {new Date(file.uploadedAt).toLocaleDateString()}
                           </Typography>
                           <Box sx={{ mt: 0.5 }}>
                             <Chip
-                              label={file.status}
+                              label="Active"
                               size="small"
-                              color={file.status === 'active' ? 'success' : 'error'}
+                              color="success"
                             />
                             <Chip
                               label={new Date(file.uploadedAt).toLocaleDateString()}
@@ -466,7 +457,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
             color="error"
             variant="contained"
             disabled={deleting}
-            startIcon={deleting ? <LinearProgress size={16} /> : <Delete />}
+            startIcon={deleting ? <LinearProgress sx={{ width: 16, height: 16 }} /> : <Delete />}
           >
             {deleting ? 'Deleting...' : 'Delete'}
           </Button>

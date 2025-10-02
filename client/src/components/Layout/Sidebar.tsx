@@ -62,9 +62,10 @@ const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
       roles: ['ADMIN', 'MANAGER', 'ANALYST'],
     },
     {
-      text: 'Campaigns',
+      text: 'Campaign Intelligence',
       icon: <Campaign />,
-      path: '/campaigns',
+      path: '/campaigns/intelligence',
+      roles: ['ADMIN', 'MANAGER', 'ANALYST'],
     },
     {
       text: 'Social Media',
@@ -103,9 +104,19 @@ const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
   });
 
   const drawerContent = (
-    <Box sx={{ width: 240, height: '100%' }}>
+    <Box sx={{ width: 240, height: '100%', flexShrink: 0 }}>
       <Box sx={{ p: 2, textAlign: 'center' }}>
-        <Typography variant="h6" color="primary" fontWeight="bold">
+        <Typography 
+          variant="h6" 
+          sx={{ 
+            color: 'primary.main',
+            fontWeight: 600, // Semi-bold weight per SMAAS guide
+            fontSize: '1.125rem', // text-lg equivalent
+            letterSpacing: '-0.02em', // tracking-tight
+            lineHeight: 1.25, // leading-snug
+            fontFamily: '"Inter", ui-sans-serif, system-ui',
+          }}
+        >
           CRM Platform
         </Typography>
       </Box>
@@ -132,7 +143,18 @@ const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
               }}
             >
               <ListItemIcon>{item.icon}</ListItemIcon>
-              <ListItemText primary={item.text} />
+              <ListItemText 
+                primary={item.text}
+                sx={{
+                  '& .MuiListItemText-primary': {
+                    fontSize: '0.875rem', // text-sm
+                    fontWeight: 500, // Medium weight per SMAAS guide
+                    letterSpacing: '0em', // tracking-normal
+                    lineHeight: 1.25,
+                    fontFamily: '"Inter", ui-sans-serif, system-ui',
+                  },
+                }}
+              />
             </ListItemButton>
           </ListItem>
         ))}

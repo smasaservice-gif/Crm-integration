@@ -128,7 +128,7 @@ const Dashboard: React.FC = () => {
   };
 
   return (
-    <Box>
+    <Box sx={{ width: '100%', maxWidth: 'none' }}>
       <Typography variant="h4" gutterBottom>
         Dashboard
       </Typography>
