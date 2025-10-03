@@ -1,0 +1,21 @@
+Reported Date,Department,Status,Category,Channel,Ward,Resolution Days,SLA Met,Reference,Description
+2024-01-15,Engineering Services,Closed,Electrical,Phone,1,2.5,Yes,REF-001,Power outage in residential area Ward 1
+2024-01-16,Community Services,Open,Water,Mobile App,2,0,No,REF-002,Low water pressure complaint in Ward 2
+2024-01-17,Public Safety and Roads Services,Closed,Roads,Website,1,1.0,Yes,REF-003,Pothole repair request in Ward 1
+2024-01-18,Development and Planning,Pending,Building Permits,Email,3,5.0,No,REF-004,Building permit application in Ward 3
+2024-01-19,General Services,Closed,Waste Management,Phone,2,0.5,Yes,REF-005,Trash collection issue in Ward 2
+2024-01-20,Engineering Services,Open,Electrical,Mobile App,4,0,No,REF-006,Street light malfunction in Ward 4
+2024-01-21,Community Services,Closed,Water,Website,1,1.5,Yes,REF-007,Water leak repair in Ward 1
+2024-01-22,Public Safety and Roads Services,Pending,Roads,Phone,5,3.0,No,REF-008,Road maintenance request in Ward 5
+2024-01-23,General Services,Closed,Waste Management,Mobile App,3,0.8,Yes,REF-009,Bin replacement request in Ward 3
+2024-01-24,Development and Planning,Open,Building Permits,Email,2,0,No,REF-010,Zoning inquiry for Ward 2
+2024-01-25,Engineering Services,Closed,Electrical,Phone,6,2.0,Yes,REF-011,Power restoration in Ward 6
+2024-01-26,Community Services,Open,Water,Mobile App,1,0,No,REF-012,Water quality complaint in Ward 1
+2024-01-27,Public Safety and Roads Services,Closed,Roads,Website,4,1.2,Yes,REF-013,Road resurfacing request in Ward 4
+2024-01-28,General Services,Pending,Waste Management,Phone,5,2.5,No,REF-014,Bulk waste collection request in Ward 5
+2024-01-29,Development and Planning,Closed,Building Permits,Email,3,3.5,Yes,REF-015,Building inspection completion in Ward 3
+2024-01-30,Engineering Services,Open,Electrical,Mobile App,2,0,No,REF-016,Electrical fault report in Ward 2
+2024-01-31,Community Services,Closed,Water,Website,6,1.8,Yes,REF-017,Water meter installation in Ward 6
+2024-02-01,Public Safety and Roads Services,Open,Roads,Phone,1,0,No,REF-018,Parking enforcement request in Ward 1
+2024-02-02,General Services,Closed,Waste Management,Mobile App,4,1.0,Yes,REF-019,Recycling collection issue in Ward 4
+2024-02-03,Development and Planning,Pending,Building Permits,Email,5,4.0,No,REF-020,Planning application review in Ward 5

@@ -25,7 +25,7 @@ interface WardData {
   id: string;
   name: string;
   complaintCount: number;
-  resolutionRate: number;
+  resolutionRate: number | string;
   riskLevel: string;
 }
 
@@ -147,7 +147,7 @@ const HotspotAnalysis: React.FC = () => {
                 Avg Risk Score
               </Typography>
               <Typography variant="h4" fontWeight="bold">
-                {hotspotData?.cityOverview?.avgRiskScore || 0}/10
+                {Number(hotspotData?.cityOverview?.avgRiskScore || 0).toFixed(2)}/10
               </Typography>
             </CardContent>
           </Card>
@@ -197,7 +197,7 @@ const HotspotAnalysis: React.FC = () => {
                       </Grid>
                       <Grid item xs={6} sm={3}>
                         <Typography variant="body2" color="text.secondary">Resolution Rate</Typography>
-                        <Typography variant="h6">{ward.resolutionRate.toFixed(1)}%</Typography>
+                        <Typography variant="h6">{Number(ward.resolutionRate || 0).toFixed(1)}%</Typography>
                       </Grid>
                     </Grid>
                   </Paper>

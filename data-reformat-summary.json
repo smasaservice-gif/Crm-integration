@@ -1,0 +1,20 @@
+{
+  "originalRecords": 10494,
+  "reformattedRecords": 10494,
+  "fieldMappings": {
+    "Reported date (date complaint was logged)": "Primary date field for complaint timeline",
+    "Final Resolution date": "Resolution tracking",
+    "Department name": "Department analytics",
+    "Area Official Name": "Ward/location analytics",
+    "SLA Met (Yes/No)": "SLA compliance metrics",
+    "Status": "Open/closed status",
+    "Category": "Complaint categorization",
+    "Reported By Channel": "Channel mix analytics"
+  },
+  "metricsSummary": {
+    "totalComplaints": 10494,
+    "slaCompliance": "0.00%",
+    "openComplaints": 10494,
+    "closedComplaints": 0
+  }
+}

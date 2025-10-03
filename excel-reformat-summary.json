@@ -1,0 +1,61 @@
+{
+  "processingInfo": {
+    "originalRecords": 10494,
+    "reformattedRecords": 10494,
+    "processingDate": "2025-10-03T10:12:28.465Z"
+  },
+  "metricsSummary": {
+    "totalComplaints": 10494,
+    "slaCompliance": "61.68%",
+    "openComplaints": 4021,
+    "closedComplaints": 6473,
+    "averageResolutionDays": "6.34",
+    "slaMetCount": 6473,
+    "slaMissedCount": 4021
+  },
+  "departmentBreakdown": {
+    "Engineering Services": {
+      "total": 7846,
+      "closed": 5051
+    },
+    "Community Services": {
+      "total": 466,
+      "closed": 82
+    },
+    "Public Safety and Roads Services": {
+      "total": 1542,
+      "closed": 935
+    },
+    "Development and Planning": {
+      "total": 282,
+      "closed": 102
+    },
+    "General Services": {
+      "total": 176,
+      "closed": 127
+    },
+    "Corporate Services": {
+      "total": 10,
+      "closed": 7
+    },
+    "Finance": {
+      "total": 172,
+      "closed": 169
+    }
+  },
+  "fieldMappings": {
+    "original": [
+      "Reported date (date complaint was logged)",
+      "Date closed",
+      "Department name",
+      "SLA Met"
+    ],
+    "mapped": [
+      "Reported date (date complaint was logged)",
+      "Final Resolution date",
+      "Department name",
+      "SLA Met (Yes/No)"
+    ],
+    "note": "Excel serial numbers converted to ISO date format"
+  }
+}

@@ -33,7 +33,6 @@ import {
   Accordion,
   AccordionSummary,
   AccordionDetails,
-  Badge
 } from '@mui/material';
 import {
   Campaign,
@@ -42,16 +41,17 @@ import {
   Info,
   CheckCircle,
   Schedule,
-  Group,
   LocationOn,
   AttachMoney,
-  Timeline,
   ExpandMore,
   Add,
   PlayArrow,
   Assessment,
-  Lightbulb
+  Lightbulb,
+  ViewList,
+  BusinessCenter
 } from '@mui/icons-material';
+import DepartmentCampaignView from './DepartmentCampaignView';
 import { api } from '../../services/api';
 
 interface HotspotData {
@@ -72,6 +72,7 @@ interface CampaignIntervention {
   type: 'proactive' | 'reactive' | 'educational' | 'emergency';
   title: string;
   description: string;
+  department?: string; // Add department property
   targetWards: string[];
   channels: string[];
   budget: {
@@ -139,6 +140,8 @@ const CampaignIntelligence: React.FC = () => {
   const [budget, setBudget] = useState(50000);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedIntervention, setSelectedIntervention] = useState<CampaignIntervention | null>(null);
+  const [currentView, setCurrentView] = useState<'standard' | 'department'>('standard');
+  const [campaignData, setCampaignData] = useState<any>(null);
 
   useEffect(() => {
     loadAnalytics();
@@ -178,40 +181,36 @@ const CampaignIntelligence: React.FC = () => {
   const generateInterventions = async () => {
     setLoading(true);
     try {
-      // Mock hotspot data for demonstration
-      const mockHotspots: HotspotData[] = [
-        {
-          id: 'hs-1',
-          type: 'geographic',
-          title: 'High Complaint Ward',
-          severity: 7.2,
-          areas: [selectedWard],
-          attributes: {
-            geographic: {
-              ward: selectedWard,
-              suburb: `Ward ${selectedWard} Area`,
-              coordinates: { lat: -26.2041, lng: 28.0473 }
+      // Fetch real hotspot data first
+      const hotspotResponse = await api.get('/analytics/hotspots');
+      let hotspots = [];
+      
+      if (hotspotResponse.data.success) {
+        hotspots = hotspotResponse.data.data.hotspots || [];
+        console.log('Using', hotspots.length, 'real hotspots for campaign generation');
+      } else {
+        // Fallback to basic mock if hotspot analysis fails
+        hotspots = [
+          {
+            id: 'hs-1',
+            type: 'geographic',
+            title: 'High Complaint Ward',
+            severity: 7.2,
+            areas: [selectedWard],
+            attributes: {
+              geographic: {
+                ward: selectedWard,
+                suburb: `Ward ${selectedWard} Area`,
+                coordinates: { lat: -26.2041, lng: 28.0473 }
+              }
             }
           }
-        },
-        {
-          id: 'hs-2',
-          type: 'service',
-          title: 'Water Service Issues',
-          severity: 5.8,
-          areas: [selectedWard],
-          attributes: {
-            service: {
-              serviceType: 'Water Services',
-              category: 'Infrastructure',
-              resolutionTime: 42
-            }
-          }
-        }
-      ];
+        ];
+        console.log('Using fallback mock hotspots due to analysis error');
+      }
 
       const context = {
-        hotspots: mockHotspots,
+        hotspots: hotspots,
         budget,
         timeframe: {
           from: new Date(),
@@ -222,7 +221,10 @@ const CampaignIntelligence: React.FC = () => {
       const response = await api.post('/campaigns/interventions', context);
       if (response.data.success) {
         setInterventions(response.data.data.interventions);
-        setHotspots(mockHotspots);
+        setHotspots(hotspots);
+        setCampaignData(response.data.data);
+        setCurrentView('department'); // Switch to department view after generation
+        console.log('Generated', response.data.data.interventions.length, 'campaign interventions');
       }
     } catch (error) {
       console.error('Failed to generate interventions:', error);
@@ -234,7 +236,7 @@ const CampaignIntelligence: React.FC = () => {
   const generateProposals = async () => {
     setLoading(true);
     try {
-      const opportunities = hotspots.map(hotspot => ({
+      const opportunities = (hotspots || []).map(hotspot => ({
         id: `opportunity-${hotspot.id}`,
         type: hotspot.type === 'geographic' ? 'prevention' : 'improvement',
         title: hotspot.title,
@@ -447,25 +449,58 @@ const CampaignIntelligence: React.FC = () => {
       {activeTab === 0 && (
         <Grid container spacing={3}>
           <Grid item xs={12}>
-            <Typography variant="h6" gutterBottom sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Lightbulb />
-              Generated Campaign Interventions
-            </Typography>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+              <Typography variant="h6" sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Lightbulb />
+                Generated Campaign Interventions
+              </Typography>
+              
+              {interventions.length > 0 && (
+                <Box sx={{ display: 'flex', gap: 1 }}>
+                  <Button
+                    variant={currentView === 'standard' ? 'contained' : 'outlined'}
+                    size="small"
+                    startIcon={<ViewList />}
+                    onClick={() => setCurrentView('standard')}
+                  >
+                    Standard View
+                  </Button>
+                  <Button
+                    variant={currentView === 'department' ? 'contained' : 'outlined'}
+                    size="small"
+                    startIcon={<BusinessCenter />}
+                    onClick={() => setCurrentView('department')}
+                  >
+                    Department View
+                  </Button>
+                </Box>
+              )}
+            </Box>
             
             {interventions.length === 0 ? (
               <Alert severity="info">
                 No interventions generated yet. Select a ward and click "Generate Interventions" to begin.
               </Alert>
+            ) : currentView === 'department' ? (
+              <DepartmentCampaignView 
+                interventions={interventions} 
+                departmentView={campaignData?.departmentView} 
+              />
             ) : (
               <Grid container spacing={2}>
-                {interventions.map((intervention) => (
+                {(interventions || []).map((intervention) => (
                   <Grid item xs={12} md={6} key={intervention.id}>
                     <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
                       <CardContent>
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-                          <Typography variant="h6" fontWeight="bold">
-                            {intervention.title}
-                          </Typography>
+                          <Box>
+                            <Typography variant="h6" fontWeight="bold">
+                              {intervention.title}
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 'medium' }}>
+                              Department: {intervention.department || 'General Services'}
+                            </Typography>
+                          </Box>
                           <Chip
                             icon={getInterventionIcon(intervention.type)}
                             label={intervention.type.charAt(0).toUpperCase() + intervention.type.slice(1)}
@@ -482,13 +517,13 @@ const CampaignIntelligence: React.FC = () => {
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                             <LocationOn fontSize="small" color="action" />
                             <Typography variant="body2">
-                              Wards: {intervention.targetWards.join(', ')}
+                              Wards: {(intervention.targetWards || []).join(', ')}
                             </Typography>
                           </Box>
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                             <AttachMoney fontSize="small" color="action" />
                             <Typography variant="body2" fontWeight="bold">
-                              {formatCurrency(intervention.budget.estimated)}
+                              {formatCurrency(intervention.budget?.estimated || 0)}
                             </Typography>
                           </Box>
                         </Box>
@@ -498,7 +533,7 @@ const CampaignIntelligence: React.FC = () => {
                             Channels:
                           </Typography>
                           <Box sx={{ display: 'flex', gap: 0.5, flexWrap: 'wrap' }}>
-                            {intervention.channels.map((channel, index) => (
+                            {(intervention.channels || []).map((channel, index) => (
                               <Chip
                                 key={index}
                                 label={channel}
@@ -563,7 +598,7 @@ const CampaignIntelligence: React.FC = () => {
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {proposals.map((proposal) => (
+                    {(proposals || []).map((proposal) => (
                       <TableRow key={proposal.id}>
                         <TableCell>
                           <Typography variant="body1" fontWeight="bold">
@@ -626,7 +661,7 @@ const CampaignIntelligence: React.FC = () => {
                   Channel Effectiveness
                 </Typography>
                 <Box sx={{ mt: 2 }}>
-                  {analytics.trends.channelEffectiveness.map((channel, index) => (
+                  {(analytics?.trends?.channelEffectiveness || []).map((channel, index) => (
                     <Box key={channel.channel} sx={{ mb: 2 }}>
                       <Box display="flex" justifyContent="space-between" alignItems="center" mb={1}>
                         <Typography variant="body2">
@@ -677,7 +712,7 @@ const CampaignIntelligence: React.FC = () => {
                       </TableRow>
                     </TableHead>
                     <TableBody>
-                      {analytics.topPerformingWards.map((ward) => (
+                      {(analytics?.topPerformingWards || []).map((ward) => (
                         <TableRow key={ward.ward}>
                           <TableCell>{ward.ward}</TableCell>
                           <TableCell align="right">{ward.campaignCount}</TableCell>
@@ -726,7 +761,7 @@ const CampaignIntelligence: React.FC = () => {
               <Grid container spacing={3}>
                 <Grid item xs={12} md={6}>
                   <Typography variant="h6" gutterBottom>Budget Breakdown</Typography>
-                  {selectedIntervention.budget.breakdown.map((item, index) => (
+                  {(selectedIntervention?.budget?.breakdown || []).map((item, index) => (
                     <Box key={index} sx={{ mb: 1 }}>
                       <Box display="flex" justifyContent="space-between" alignItems="center">
                         <Typography variant="body2">{item.category}</Typography>
@@ -741,7 +776,7 @@ const CampaignIntelligence: React.FC = () => {
                 <Grid item xs={12} md={6}>
                   <Typography variant="h6" gutterBottom>Implementation Timeline</Typography>
                   <Stepper orientation="vertical" sx={{ mt: 2 }}>
-                    {selectedIntervention.timeline.phases.map((phase, index) => (
+                    {(selectedIntervention?.timeline?.phases || []).map((phase, index) => (
                       <Step key={phase.id} active>
                         <StepLabel>
                           {phase.name} ({phase.duration} days)
@@ -759,7 +794,7 @@ const CampaignIntelligence: React.FC = () => {
                     </AccordionSummary>
                     <AccordionDetails>
                       <ul>
-                        {selectedIntervention.expectedImpact.shortTerm.metrics.map((metric, index) => (
+                        {(selectedIntervention?.expectedImpact?.shortTerm?.metrics || []).map((metric, index) => (
                           <li key={index}>{metric}</li>
                         ))}
                       </ul>
@@ -772,7 +807,7 @@ const CampaignIntelligence: React.FC = () => {
                     </AccordionSummary>
                     <AccordionDetails>
                       <ul>
-                        {selectedIntervention.expectedImpact.longTerm.metrics.map((metric, index) => (
+                        {(selectedIntervention?.expectedImpact?.longTerm?.metrics || []).map((metric, index) => (
                           <li key={index}>{metric}</li>
                         ))}
                       </ul>

@@ -51,7 +51,8 @@ import {
   Pie,
   Cell,
   Area,
-  AreaChart
+  AreaChart,
+  LabelList
 } from 'recharts';
 import { api } from '../../services/api';
 import HotspotAnalysis from './HotspotAnalysis';
@@ -82,12 +83,12 @@ interface AnalyticsData {
     count: number;
     percentage: number;
   }>;
-  // Department SLA Performance
-  slaByDepartment: Array<{
+  // Department Resolution Rate Performance
+  resolutionByDepartment: Array<{
     department: string;
-    slaMet: number;
-    slaTotal: number;
-    slaPercentage: number;
+    closedComplaints: number;
+    totalComplaints: number;
+    resolutionRate: number;
   }>;
   // Channel Analysis
   channelMix: Array<{
@@ -342,7 +343,7 @@ export const DataAnalytics: React.FC = () => {
                   onChange={(e) => setSelectedDepartment(e.target.value)}
                 >
                   <MenuItem value="all">All Departments</MenuItem>
-                  {(analyticsData?.slaByDepartment || []).map((dept) => (
+                  {(analyticsData?.resolutionByDepartment || []).map((dept) => (
                     <MenuItem key={dept.department} value={dept.department}>
                       {dept.department}
                     </MenuItem>
@@ -599,10 +600,10 @@ export const DataAnalytics: React.FC = () => {
           <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
               <Typography variant="h6" gutterBottom sx={{ fontFamily: 'Inter, system-ui, sans-serif', fontWeight: 600 }}>
-                SLA by Department
+                Resolution Rate by Department
               </Typography>
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={analyticsData.slaByDepartment || []}>
+                <BarChart data={analyticsData.resolutionByDepartment || []}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                   <XAxis 
                     dataKey="department" 
@@ -618,7 +619,7 @@ export const DataAnalytics: React.FC = () => {
                     domain={[0, 100]}
                   />
                   <RechartsTooltip 
-                    formatter={(value: any) => [`${value.toFixed(1)}%`, 'SLA Met']}
+                    formatter={(value: any) => [`${value.toFixed(1)}%`, 'Resolution Rate']}
                     contentStyle={{ 
                       backgroundColor: 'white', 
                       border: '1px solid #e0e0e0',
@@ -626,7 +627,15 @@ export const DataAnalytics: React.FC = () => {
                       boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
                     }}
                   />
-                  <Bar dataKey="slaPercentage" fill="#16a34a" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="resolutionRate" fill="#10b981" radius={[4, 4, 0, 0]}>
+                    <LabelList 
+                      dataKey="resolutionRate" 
+                      position="top" 
+                      formatter={(value: number) => `${Number(value || 0).toFixed(1)}%`}
+                      fontSize={10}
+                      fill="#333"
+                    />
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -651,7 +660,10 @@ export const DataAnalytics: React.FC = () => {
                     stroke="#666"
                   />
                   <RechartsTooltip 
-                    formatter={(value: any) => [value.toLocaleString(), 'Complaints']}
+                    formatter={(value: any, name: any, props: any) => [
+                      `${value.toLocaleString()} (${props.payload?.percentage?.toFixed(1)}%)`, 
+                      'Complaints'
+                    ]}
                     contentStyle={{ 
                       backgroundColor: 'white', 
                       border: '1px solid #e0e0e0',
@@ -659,7 +671,15 @@ export const DataAnalytics: React.FC = () => {
                       boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
                     }}
                   />
-                  <Bar dataKey="count" fill="#7c3aed" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="count" fill="#7c3aed" radius={[4, 4, 0, 0]}>
+                    <LabelList 
+                      dataKey="percentage" 
+                      position="top" 
+                      formatter={(value: number) => `${Number(value || 0).toFixed(1)}%`}
+                      fontSize={10}
+                      fill="#333"
+                    />
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>

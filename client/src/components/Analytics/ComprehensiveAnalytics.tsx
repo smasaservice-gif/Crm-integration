@@ -11,15 +11,12 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  Paper,
-  Chip,
   CircularProgress,
   Alert,
   FormControl,
   InputLabel,
   Select,
-  MenuItem,
-  Stack
+  MenuItem
 } from '@mui/material';
 import {
   BarChart,
@@ -33,7 +30,8 @@ import {
   Pie,
   Cell,
   LineChart,
-  Line
+  Line,
+  LabelList
 } from 'recharts';
 import {
   Analytics,
@@ -50,25 +48,18 @@ import { api } from '../../services/api';
 interface ComprehensiveAnalyticsData {
   kpis: {
     totalComplaints: number;
-    resolutionRate: string;
-    slaMetPercentage: number;
-    averageResolutionHours: number;
-    averageResolutionDays: number;
-    avgOpenAge: number;
+    resolutionRate: number;
+    averageResolutionTime: number;
     openVsClosed: {
       open: number;
       closed: number;
-      total: number;
     };
   };
-  slaByDepartment: Array<{
+  resolutionByDepartment: Array<{
     department: string;
-    totalComplaints: number;
     closedComplaints: number;
-    openComplaints: number;
-    slaMet: number;
-    slaPercentage: number;
-    avgResolutionHours: number;
+    totalComplaints: number;
+    resolutionRate: number;
   }>;
   topCategories: Array<{
     category: string;
@@ -219,7 +210,7 @@ const ComprehensiveAnalytics: React.FC = () => {
                 {analyticsData?.kpis?.resolutionRate || '0%'}
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                Avg resolution: {analyticsData?.kpis?.averageResolutionDays || 0} days
+                Avg resolution: {analyticsData?.kpis?.averageResolutionTime || 0} days
               </Typography>
             </CardContent>
           </Card>
@@ -229,13 +220,13 @@ const ComprehensiveAnalytics: React.FC = () => {
           <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
               <Typography variant="h6" color="warning.main" gutterBottom>
-                SLA Met
+                Resolution Success
               </Typography>
               <Typography variant="h4" fontWeight="bold">
-                {analyticsData?.kpis?.slaMetPercentage || 0}%
+                {Number(analyticsData?.kpis?.resolutionRate || 0).toFixed(1)}%
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                48-hour SLA target
+                Calls successfully resolved
               </Typography>
             </CardContent>
           </Card>
@@ -245,13 +236,13 @@ const ComprehensiveAnalytics: React.FC = () => {
           <Card sx={{ borderRadius: 3, boxShadow: '0 4px 20px rgba(0,0,0,0.08)' }}>
             <CardContent>
               <Typography variant="h6" color="info.main" gutterBottom>
-                Avg Open Age
+                Avg Resolution Time
               </Typography>
               <Typography variant="h4" fontWeight="bold">
-                {analyticsData?.kpis?.avgOpenAge || 0} days
+                {Number(analyticsData?.kpis?.averageResolutionTime || 0).toFixed(1)} days
               </Typography>
               <Typography variant="body2" color="text.secondary">
-                {analyticsData?.geographic?.totalWards || 0} wards tracked
+                Average time to resolution
               </Typography>
             </CardContent>
           </Card>
@@ -266,11 +257,11 @@ const ComprehensiveAnalytics: React.FC = () => {
             <CardContent>
               <Typography variant="h6" gutterBottom>
                 <CheckCircle sx={{ mr: 1, verticalAlign: 'middle' }} />
-                SLA Performance by Department
+                Resolution Rate by Department
               </Typography>
               
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={analyticsData.slaByDepartment} margin={{ left: 20, right: 20, top: 20, bottom: 80 }}>
+                <BarChart data={analyticsData.resolutionByDepartment || []} margin={{ left: 20, right: 20, top: 20, bottom: 80 }}>
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis 
                     dataKey="department" 
@@ -282,10 +273,23 @@ const ComprehensiveAnalytics: React.FC = () => {
                   />
                   <YAxis fontSize={10} />
                   <Tooltip 
-                    labelFormatter={(value) => analyticsData.slaByDepartment.find(d => d.department === value)?.department || value}
-                    formatter={(value: any, name: any) => [`${value}%`, 'SLA Met']}
+                    labelFormatter={(value) => (analyticsData.resolutionByDepartment || []).find(d => d.department === value)?.department || value}
+                    formatter={(value: any, name: any) => [`${value}%`, 'Resolution Rate']}
                   />
-                  <Bar dataKey="slaPercentage" fill="#8884d8" />
+                  <Bar dataKey="resolutionRate" fill="#10b981">
+                    {/* Labels on top of bars */}
+                    {(analyticsData.resolutionByDepartment || []).map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill="#10b981" />
+                    ))}
+                  </Bar>
+                  {/* Custom Label component to show percentages */}
+                  <LabelList 
+                    dataKey="resolutionRate" 
+                    position="top" 
+                    formatter={(value: number) => `${Number(value || 0).toFixed(1)}%`}
+                    fontSize={10}
+                    fill="#333"
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </CardContent>
@@ -306,24 +310,29 @@ const ComprehensiveAnalytics: React.FC = () => {
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
                       <Pie
-                        data={analyticsData.channelMix}
+                        data={analyticsData.channelMix || []}
                         cx="50%"
                         cy="50%"
                         outerRadius={60}
                         dataKey="count"
                       >
-                        {analyticsData.channelMix.map((entry, index) => (
+                        {(analyticsData.channelMix || []).map((entry, index) => (
                           <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                         ))}
                       </Pie>
-                      <Tooltip formatter={(value: any) => `${value} (${((value || 0) / (analyticsData?.kpis?.totalComplaints || 1) * 100).toFixed(1)}%)`} />
+                      <Tooltip 
+                        formatter={(value: any, name: any) => [
+                          `${value} (${((value || 0) / (analyticsData?.kpis?.totalComplaints || 1) * 100).toFixed(1)}%)`, 
+                          'Count'
+                        ]}
+                      />
                     </PieChart>
                   </ResponsiveContainer>
                 </Box>
                 
                 {/* Legend */}
                 <Box sx={{ flex: '0 0 40%', pl: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                  {analyticsData.channelMix.map((entry, index) => (
+                  {(analyticsData.channelMix || []).map((entry, index) => (
                     <Box key={entry.channel} sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
                       <Box 
                         sx={{ 

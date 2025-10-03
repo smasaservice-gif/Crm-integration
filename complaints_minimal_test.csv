@@ -1,0 +1,4 @@
+Reported Date,Department,Status,Category,Channel,Ward,Resolution Days,SLA Met,Reference,Description
+2024-01-15,Engineering Services,Closed,Electrical,Phone,1,2.5,Yes,REF-001,Power outage complaint
+2024-01-16,Community Services,Open,Water,Mobile App,2,0,No,REF-002,Water pressure issue
+2024-01-17,Public Safety,Closed,Roads,Website,1,1.0,Yes,REF-003,Pothole repair

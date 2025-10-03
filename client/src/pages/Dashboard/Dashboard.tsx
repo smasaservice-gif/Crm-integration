@@ -27,10 +27,13 @@ import { DataDashboard } from '../../components/Dashboard/DataDashboard';
 
 interface DashboardStats {
   overview: {
-    totalDataSources: number;
-    totalCampaigns: number;
-    activeCampaigns: number;
-    totalUsers: number;
+    totalComplaints: number;
+    resolutionRate: number;
+    averageResolutionTime: number;
+    openVsClosed: {
+      open: number;
+      closed: number;
+    };
   };
   campaignMetrics: Array<{
     type: string;
@@ -74,7 +77,7 @@ const Dashboard: React.FC = () => {
 
   const StatCard: React.FC<{
     title: string;
-    value: number;
+    value: string | number;
     icon: React.ReactNode;
     color: string;
     trend?: number;
@@ -87,7 +90,7 @@ const Dashboard: React.FC = () => {
               {title}
             </Typography>
             <Typography variant="h4" component="div">
-              {value.toLocaleString()}
+              {typeof value === 'number' ? value.toLocaleString() : value}
             </Typography>
             {trend !== undefined && (
               <Box display="flex" alignItems="center" mt={1}>
@@ -147,8 +150,8 @@ const Dashboard: React.FC = () => {
           <Grid container spacing={3} sx={{ mb: 4 }}>
             <Grid item xs={12} sm={6} md={3}>
               <StatCard
-                title="Data Sources"
-                value={stats.overview.totalDataSources}
+                title="Total Complaints"
+                value={stats.overview.totalComplaints || 0}
                 icon={<Storage sx={{ color: 'white' }} />}
                 color="#1976d2"
                 trend={12}
@@ -156,17 +159,17 @@ const Dashboard: React.FC = () => {
             </Grid>
             <Grid item xs={12} sm={6} md={3}>
               <StatCard
-                title="Total Campaigns"
-                value={stats.overview.totalCampaigns}
+                title="Resolution Rate"
+                value={`${(stats.overview.resolutionRate || 0).toFixed(1)}%`}
                 icon={<Campaign sx={{ color: 'white' }} />}
-                color="#dc004e"
+                color="#10b981"
                 trend={8}
               />
             </Grid>
             <Grid item xs={12} sm={6} md={3}>
               <StatCard
-                title="Active Campaigns"
-                value={stats.overview.activeCampaigns}
+                title="Avg Resolution Time"
+                value={`${(stats.overview.averageResolutionTime || 0).toFixed(1)} days`}
                 icon={<Analytics sx={{ color: 'white' }} />}
                 color="#2e7d32"
                 trend={-3}
@@ -174,8 +177,8 @@ const Dashboard: React.FC = () => {
             </Grid>
             <Grid item xs={12} sm={6} md={3}>
               <StatCard
-                title="Users"
-                value={stats.overview.totalUsers}
+                title="Open Complaints"
+                value={stats.overview.openVsClosed.open || 0}
                 icon={<People sx={{ color: 'white' }} />}
                 color="#ed6c02"
                 trend={5}
